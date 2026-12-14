@@ -75,6 +75,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.02em}
 @media (min-width:600px){body{align-items:center;background:#e9dccf}#app{height:min(860px,94vh);border-radius:44px;box-shadow:0 0 0 9px #f47b20,0 30px 60px rgba(0,0,0,.25)}}
 .snd{display:flex;gap:8px}.snd select{flex:1;min-width:0}.snd button{padding:0 14px;border-radius:12px;background:var(--chip);font-weight:700;font-size:13px;white-space:nowrap}
 .pick{width:100%;margin-top:8px;padding:12px;border-radius:12px;background:var(--ortint);color:var(--or);font-weight:700;font-size:14px}
+.vrow{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:16px}
 .ringov{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(120% 70% at 50% 105%,#f47b20 0%,#7a3510 45%,#0c0805 85%);color:#fff;text-align:center;padding:24px}
 .ringov.on{display:flex}.ringov .rt{font-size:84px;font-weight:800;letter-spacing:-.03em}.ringov .rl{font-size:22px;font-weight:700}.ringov .rm{opacity:.8}
 .ringov button{margin-top:32px;padding:16px 56px;border-radius:30px;background:#fff;color:#111;font-weight:800;font-size:18px}
@@ -109,6 +110,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.02em}
     <div class="snd"><select id="fSound" aria-label="Sound"></select><button id="bPrev" type="button">▶ Play</button></div>
     <button class="pick" id="bPick" type="button">＋ Add tone from gallery</button>
     <input type="file" id="fFile" accept="audio/*" multiple hidden>
+    <div class="vrow"><span>Vibrate with tone</span><button class="sw on" id="fVib" type="button" role="switch" aria-checked="true" aria-label="Vibration"></button></div>
     <label>Repeat</label>
     <div class="chips" id="fDays"></div>
     <div class="acts">
@@ -196,6 +198,8 @@ function show(tab){
   $("main").classList.toggle("on",tab==="main");$("alarms").classList.toggle("on",tab==="alarms");
   $("tMain").classList.toggle("on",tab==="main");$("tAlarms").classList.toggle("on",tab==="alarms");
 }
+let draftVib=true;
+function drawVib(){const b=$("fVib");b.classList.toggle("on",draftVib);b.setAttribute("aria-checked",String(draftVib))}
 function drawDays(){
   $("fDays").innerHTML=draft.map((d,i)=>`<button class="chip ${d?"on":""}" data-d="${i}" aria-pressed="${!!d}" aria-label="${FULL[i]}">${D[i]}</button>`).join("");
 }
@@ -208,7 +212,7 @@ function openSheet(id){
   fillSounds();$("fSound").value=a?a.sound:"Radar";
   draft=a?[...a.days]:[1,1,1,1,1,0,0];
   $("bDel").style.display=a?"":"none";
-  drawDays();$("scrim").classList.add("on");$("sheet").classList.add("on");
+  draftVib=a?a.vib!==false:true;drawVib();drawDays();$("scrim").classList.add("on");$("sheet").classList.add("on");
 }
 function closeSheet(){stopPreview();$("scrim").classList.remove("on");$("sheet").classList.remove("on")}
 
@@ -225,6 +229,7 @@ document.addEventListener("keydown",e=>{
   if((e.key==="Enter"||e.key===" ")&&e.target.matches(".card[data-edit]")){e.preventDefault();openSheet(+e.target.dataset.edit)}
   if(e.key==="Escape")closeSheet();
 });
+$("fVib").onclick=()=>{draftVib=!draftVib;drawVib();if(draftVib&&navigator.vibrate)navigator.vibrate(200)};
 $("tMain").onclick=()=>show("main");
 $("tAlarms").onclick=()=>show("alarms");
 $("addBtn").onclick=()=>openSheet(null);
@@ -233,7 +238,7 @@ $("bCancel").onclick=closeSheet;
 $("bDel").onclick=()=>{alarms=alarms.filter(a=>a.id!==editing);closeSheet();render();toast("Alarm deleted")};
 $("bSave").onclick=()=>{
   const [h,m]=($("fTime").value||"07:00").split(":").map(Number);
-  const data={label:$("fLabel").value.trim()||"Alarm",h,m,days:[...draft],on:true,mission:$("fMission").value.trim(),sound:$("fSound").value};
+  const data={label:$("fLabel").value.trim()||"Alarm",h,m,days:[...draft],on:true,mission:$("fMission").value.trim(),sound:$("fSound").value,vib:draftVib};
   if(editing){Object.assign(alarms.find(x=>x.id===editing),data)}else{alarms.push({id:nextId++,...data})}
   alarms.sort((a,b)=>a.h*60+a.m-(b.h*60+b.m));
   closeSheet();render();
@@ -286,7 +291,7 @@ $("fFile").onchange=e=>{
 
 /* ---- Native app layer (Capacitor) ---- */
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
-const PL=NATIVE?CAP.Plugins:{},LN=PL.LocalNotifications,PREF=PL.Preferences,FS=PL.Filesystem;
+const PL=NATIVE?CAP.Plugins:{},LN=PL.LocalNotifications,PREF=PL.Preferences,FS=PL.Filesystem,AB=PL.AlarmBridge;
 const kvGet=async k=>{try{if(PREF){const r=await PREF.get({key:k});return r.value?JSON.parse(r.value):null}const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
 const kvSet=async(k,v)=>{try{const t=JSON.stringify(v);if(PREF)await PREF.set({key:k,value:t});else localStorage.setItem(k,t)}catch(e){}};
 let loaded=false,pt=null,tick=null,ctxA=null,ringing=null;
@@ -296,21 +301,13 @@ function persist(){
   pt=setTimeout(()=>{kvSet("state",{alarms,nextId,tones:customSounds.filter(c=>c.file).map(c=>({name:c.name,file:c.file}))});schedule()},200);
 }
 async function schedule(){
-  if(!LN)return;
+  if(!AB)return;
   try{
-    const pend=await LN.getPending();
-    if(pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
-    const list=[];
-    alarms.filter(a=>a.on).forEach(a=>{
-      const base={title:a.label||"Alarm",body:`${p2(a.h)}:${p2(a.m)} · ${a.mission||"Time to wake up"}`,channelId:"alarms",extra:{alarmId:a.id}};
-      if(a.days.some(Boolean)){
-        a.days.forEach((d,i)=>{if(d)list.push({...base,id:a.id*10+i+1,schedule:{on:{weekday:((i+1)%7)+1,hour:a.h,minute:a.m},allowWhileIdle:true}})});
-      }else{
-        const d=new Date();d.setHours(a.h,a.m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);
-        list.push({...base,id:a.id*10+8,schedule:{at:d,allowWhileIdle:true}});
-      }
+    const list=alarms.filter(a=>a.on).map(a=>{
+      const c=customSounds.find(x=>x.name===a.sound);
+      return {id:a.id,h:a.h,m:a.m,days:a.days,label:a.label,mission:a.mission,sound:a.sound,tone:(c&&c.nativeUri)||"",vib:a.vib!==false};
     });
-    if(list.length)await LN.schedule({notifications:list});
+    await AB.schedule({json:JSON.stringify(list)});
   }catch(err){console.error(err)}
 }
 function startTone(name){
@@ -325,14 +322,14 @@ function stopTone(){if(audio){audio.pause();audio=null}if(tick){clearInterval(ti
 function ring(id){
   const a=alarms.find(x=>x.id===id);if(!a)return;ringing=a;
   $("rTime").textContent=`${p2(a.h)}:${p2(a.m)}`;$("rLabel").textContent=a.label;$("rMission").textContent=a.mission?"Task: "+a.mission:"";
-  $("ringov").classList.add("on");startTone(a.sound);
+  $("ringov").classList.add("on");if(!AB)startTone(a.sound);
 }
 $("rStop").onclick=()=>{
-  stopTone();$("ringov").classList.remove("on");
+  stopTone();if(AB)AB.stop().catch(()=>{});$("ringov").classList.remove("on");
   if(ringing&&!ringing.days.some(Boolean)){ringing.on=false;render()}
   ringing=null;
 };
-async function toneUrl(c){try{const r=await FS.getUri({path:c.file,directory:"DATA"});return CAP.convertFileSrc(r.uri)}catch(e){return null}}
+async function toneUrl(c){try{const r=await FS.getUri({path:c.file,directory:"DATA"});c.nativeUri=r.uri;return CAP.convertFileSrc(r.uri)}catch(e){return null}}
 
 $("fFile").onchange=async e=>{
   const files=[...e.target.files];
@@ -346,7 +343,7 @@ $("fFile").onchange=async e=>{
         const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.onerror=rej;r.readAsDataURL(f)});
         const ext=(f.name.match(/\.\w{2,5}$/)||[".mp3"])[0];
         const file="tones/"+Date.now()+"_"+n.replace(/[^\w-]/g,"_")+ext;
-        await FS.writeFile({path:file,data,directory:"DATA",recursive:true});c.file=file;
+        await FS.writeFile({path:file,data,directory:"DATA",recursive:true});c.file=file;const gu=await FS.getUri({path:file,directory:"DATA"});c.nativeUri=gu.uri;
       }catch(err){toast("Couldn’t save this tone")}
     }
     customSounds.push(c);
@@ -364,17 +361,22 @@ async function setupNative(){
   try{
     await LN.requestPermissions();
     if(LN.checkExactNotificationSetting){const st=await LN.checkExactNotificationSetting();if(st.exact_alarm!=="granted")await LN.changeExactNotificationSetting()}
-    await LN.createChannel({id:"alarms",name:"Alarms",description:"Alarm alerts",importance:5,visibility:1,vibration:true});
-    LN.addListener("localNotificationReceived",n=>ring(n.extra&&n.extra.alarmId));
-    LN.addListener("localNotificationActionPerformed",e=>ring(e.notification.extra&&e.notification.extra.alarmId));
+    if(AB&&!(await kvGet("askedOverlay"))){await kvSet("askedOverlay",1);await AB.askOverlay()}
     await schedule();
+    if(AB)setInterval(async()=>{
+      try{
+        const r=await AB.getRinging(),on=$("ringov").classList.contains("on");
+        if(r.id>=0&&!on)ring(r.id);
+        else if(r.id<0&&on){stopTone();$("ringov").classList.remove("on");ringing=null}
+      }catch(e){}
+    },1000);
   }catch(err){console.error(err)}
 }
 (async()=>{
   const saved=await kvGet("state");
   if(saved){
     alarms=saved.alarms||alarms;nextId=saved.nextId||nextId;customSounds=[];
-    for(const t of (saved.tones||[])){const u=FS?await toneUrl(t):null;if(u)customSounds.push({name:t.name,file:t.file,url:u})}
+    for(const t of (saved.tones||[])){const u=FS?await toneUrl(t):null;if(u)customSounds.push({name:t.name,file:t.file,url:u,nativeUri:t.nativeUri})}
   }
   loaded=true;fillSounds();render();await setupNative();
 })();
