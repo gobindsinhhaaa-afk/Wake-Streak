@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wake Streak – Alarm App Prototype</title>
+<meta name="claude:search" content="An interactive alarm clock app prototype with a daily streak, a next-alarm card, and a list of alarms with wake-up missions such as squats, math problems and pattern lock. Tap to toggle, add and edit alarms. Alarm tones can be picked from the person’s own audio files. Orange iOS-style look, similar to Alarmy.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#111114;--mute:#8a8a93;--line:#e6e6ec;--chip:#e9e9ee;--or:#f47b20;--or2:#ffb066;--ortint:#fde8d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e10;--card:#1c1c1f;--ink:#f5f5f7;--mute:#97979f;--line:#2c2c31;--chip:#2a2a2f;--ortint:#4a2a12}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;justify-content:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+#app{position:relative;width:100%;max-width:430px;height:100%;overflow:hidden}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:20px 18px 120px;display:none}
+.screen.on{display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+h1{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.streak-top{display:flex;justify-content:space-between;align-items:center;color:var(--or);font-weight:700;font-size:13px}
+.week{display:flex;justify-content:space-between;margin:14px 0 18px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--mute)}
+.day.today{color:var(--or);font-weight:700}
+.ring{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--mute)}
+.ring.done{border-color:var(--or);color:var(--or);background:var(--ortint)}
+.ring.now{border-color:var(--ink);color:var(--ink)}
+.next{position:relative;border-radius:30px;padding:22px 20px 0;color:#fff;text-align:center;min-height:430px;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 105%,#f47b20 0%,#7a3510 45%,#0c0805 85%)}
+.next small{font-size:12px;opacity:.75;letter-spacing:.02em}
+.next .name{margin-top:42px;color:var(--or2);font-weight:600;font-size:14px}
+.next .time{font-size:76px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:6px}
+.next .when{margin-top:14px;color:var(--or2);font-size:13px}
+.next .none{margin:auto 0;font-size:18px;opacity:.85}
+.next .pair{margin-top:auto;border-top:1px solid rgba(255,255,255,.25);display:grid;grid-template-columns:1fr 1fr}
+.next .pair div{padding:18px 0 20px}
+.next .pair div+div{border-left:1px solid rgba(255,255,255,.25)}
+.next .pair b{display:block;font-size:15px}
+.next .pair span{font-size:11px;opacity:.7}
+.edit{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;color:#fff}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px;text-align:left;width:100%;display:block}
+.row{display:flex;justify-content:space-between;align-items:flex-start}
+.lab{color:var(--or);font-size:12px;font-weight:700}
+.t{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.t small{font-size:16px;font-weight:700}
+.meta{color:var(--mute);font-size:12px;margin:4px 0 12px}
+.chips{display:flex;gap:6px;justify-content:space-between}
+.chip{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--chip);color:var(--mute)}
+.chip.on{background:var(--ortint);color:var(--or)}
+.off{opacity:.55}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--chip);position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw.on{background:var(--or)}
+.sw.on::after{transform:translateX(20px)}
+.bar{position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;z-index:5}
+.tabs{flex:1;display:flex;background:var(--card);border-radius:30px;padding:5px;box-shadow:0 6px 24px rgba(0,0,0,.14)}
+.tabs button{flex:1;padding:12px 0;border-radius:24px;font-size:12px;font-weight:700;color:var(--mute)}
+.tabs button.on{background:var(--chip);color:var(--or)}
+.add{width:58px;height:58px;border-radius:50%;background:var(--or);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 20px rgba(244,123,32,.5)}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20}
+.scrim.on{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));z-index:21;max-height:92%;overflow-y:auto;transform:translateY(105%);transition:transform .25s}
+.sheet.on{transform:none}
+.sheet h2{font-size:20px;margin-bottom:14px}
+.sheet label{display:block;font-size:12px;color:var(--mute);margin:12px 0 4px}
+.sheet input,.sheet select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.sheet input[type=time]{font-size:28px;font-weight:800}
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts button{flex:1;padding:14px;border-radius:14px;font-weight:700}
+.save{background:var(--or);color:#fff}
+.del{background:var(--chip);color:#d33}
+.cancel{background:var(--chip)}
+.toast{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-80px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:13px;z-index:30;transition:transform .25s}
+.toast.on{transform:translate(-50%,0)}
+@media (min-width:600px){body{align-items:center;background:#e9dccf}#app{height:min(860px,94vh);border-radius:44px;box-shadow:0 0 0 9px #f47b20,0 30px 60px rgba(0,0,0,.25)}}
+.snd{display:flex;gap:8px}.snd select{flex:1;min-width:0}.snd button{padding:0 14px;border-radius:12px;background:var(--chip);font-weight:700;font-size:13px;white-space:nowrap}
+.pick{width:100%;margin-top:8px;padding:12px;border-radius:12px;background:var(--ortint);color:var(--or);font-weight:700;font-size:14px}
+.ringov{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(120% 70% at 50% 105%,#f47b20 0%,#7a3510 45%,#0c0805 85%);color:#fff;text-align:center;padding:24px}
+.ringov.on{display:flex}.ringov .rt{font-size:84px;font-weight:800;letter-spacing:-.03em}.ringov .rl{font-size:22px;font-weight:700}.ringov .rm{opacity:.8}
+.ringov button{margin-top:32px;padding:16px 56px;border-radius:30px;background:#fff;color:#111;font-weight:800;font-size:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="toast" id="toast" role="status"></div>
+
+  <section class="screen on" id="main"></section>
+  <section class="screen" id="alarms"></section>
+
+  <div class="bar">
+    <div class="tabs">
+      <button id="tMain" class="on">Main</button>
+      <button id="tAlarms">Alarms</button>
+    </div>
+    <button class="add" id="addBtn" aria-label="Add alarm">+</button>
+  </div>
+
+  <div class="ringov" id="ringov" role="alertdialog" aria-label="Alarm ringing"><div class="rt" id="rTime"></div><div class="rl" id="rLabel"></div><div class="rm" id="rMission"></div><button id="rStop">Dismiss</button></div>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-label="Alarm editor">
+    <h2 id="sTitle">New alarm</h2>
+    <input type="time" id="fTime" value="07:00" aria-label="Time">
+    <label for="fLabel">Label</label>
+    <input id="fLabel" maxlength="24" placeholder="Morning routine">
+    <label for="fMission">Wake-up mission</label>
+    <select id="fMission"><option>Scan toothbrush</option><option>5 math problems</option><option>Pattern lock</option><option>30 squats</option></select>
+    <label for="fSound">Sound</label>
+    <div class="snd"><select id="fSound" aria-label="Sound"></select><button id="bPrev" type="button">▶ Play</button></div>
+    <button class="pick" id="bPick" type="button">＋ Add tone from gallery</button>
+    <input type="file" id="fFile" accept="audio/*" multiple hidden>
+    <label>Repeat</label>
+    <div class="chips" id="fDays"></div>
+    <div class="acts">
+      <button class="cancel" id="bCancel">Cancel</button>
+      <button class="del" id="bDel">Delete</button>
+      <button class="save" id="bSave">Save alarm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const D=["M","T","W","T","F","S","S"];
+const FULL=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+let alarms=[
+ {id:1,label:"Morning routine",h:6,m:30,days:[1,1,1,1,1,0,0],on:true,mission:"Scan toothbrush",sound:"Radar"},
+ {id:2,label:"Work",h:7,m:15,days:[1,1,1,1,1,0,0],on:false,mission:"5 math problems",sound:"Slow rise"},
+ {id:3,label:"Nap",h:14,m:30,days:[0,0,0,0,0,1,1],on:true,mission:"Pattern lock",sound:"Twinkle"},
+ {id:4,label:"Gym",h:18,m:0,days:[1,0,1,0,1,0,0],on:true,mission:"30 squats",sound:"Uplift"}
+];
+let nextId=5, editing=null, draft=[0,0,0,0,0,0,0];
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const p2=n=>String(n).padStart(2,"0");
+const t12=a=>{const h=a.h%12||12;return `${h}:${p2(a.m)}<small>${a.h<12?"am":"pm"}</small>`};
+const dayIdx=d=>(d.getDay()+6)%7;
+
+function nextAlarm(){
+  const now=new Date();let best=null;
+  alarms.filter(a=>a.on).forEach(a=>{
+    for(let i=0;i<8;i++){
+      const d=new Date(now);d.setDate(now.getDate()+i);d.setHours(a.h,a.m,0,0);
+      const ok=a.days.some(Boolean)?a.days[dayIdx(d)]:true;
+      if(d>now&&ok){if(!best||d<best.d)best={a,d};break}
+    }
+  });
+  return best;
+}
+function whenText(d){
+  const n=new Date(),diff=Math.round((new Date(d).setHours(0,0,0,0)-new Date(n).setHours(0,0,0,0))/864e5);
+  const pre=diff===0?"Today":diff===1?"Tomorrow":"";
+  const s=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  return (pre?pre+", ":"")+s;
+}
+
+function renderMain(){
+  const today=dayIdx(new Date());
+  const week=FULL.map((n,i)=>{
+    const cls=i<today?"done":i===today?"now":"";
+    const label=i<today?"🔥":(new Date(Date.now()+(i-today)*864e5)).getDate();
+    return `<div class="day ${i===today?"today":""}"><span>${n}</span><div class="ring ${cls}">${label}</div></div>`;
+  }).join("");
+  const nx=nextAlarm();
+  const card=nx?`
+    <small>Next alarm</small>
+    <div class="name">${esc(nx.a.label)}</div>
+    <div class="time">${p2(nx.a.h)}:${p2(nx.a.m)}</div>
+    <div class="when">${whenText(nx.d)}</div>
+    <div class="pair"><div><b>${esc(nx.a.mission)}</b><span>Mission</span></div><div><b>${esc(nx.a.sound)}</b><span>Sound</span></div></div>
+    <button class="edit" data-edit="${nx.a.id}" aria-label="Edit next alarm">✎</button>`
+    :`<small>Next alarm</small><div class="none">No alarms on.<br>Tap + to add one.</div>`;
+  $("main").innerHTML=`
+    <div class="streak-top"><span>🔥 Streak</span></div>
+    <h1>${today+1<7?today+1:7} days</h1>
+    <div class="week">${week}</div>
+    <div class="next">${card}</div>`;
+}
+
+function renderAlarms(){
+  $("alarms").innerHTML=`<h1 style="margin-bottom:16px">Alarms</h1>`+alarms.map(a=>`
+    <div class="card" data-edit="${a.id}" role="button" tabindex="0">
+      <div class="row">
+        <div class="${a.on?"":"off"}"><div class="lab">${esc(a.label||"Alarm")}</div><div class="t">${t12(a)}</div></div>
+        <button class="sw ${a.on?"on":""}" data-tog="${a.id}" role="switch" aria-checked="${a.on}" aria-label="Toggle ${esc(a.label)}"></button>
+      </div>
+      <div class="meta ${a.on?"":"off"}">${esc(a.mission)} · ${esc(a.sound)}</div>
+      <div class="chips ${a.on?"":"off"}">${a.days.map((d,i)=>`<span class="chip ${d?"on":""}">${D[i]}</span>`).join("")}</div>
+    </div>`).join("")||`<p style="color:var(--mute)">No alarms yet. Tap + to add one.</p>`;
+}
+function render(){renderMain();renderAlarms();persist()}
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+function untilText(d){const m=Math.max(1,Math.round((d-new Date())/6e4));const h=Math.floor(m/60);return h?`${h}h ${m%60}m from now`:`${m}m from now`}
+
+function show(tab){
+  $("main").classList.toggle("on",tab==="main");$("alarms").classList.toggle("on",tab==="alarms");
+  $("tMain").classList.toggle("on",tab==="main");$("tAlarms").classList.toggle("on",tab==="alarms");
+}
+function drawDays(){
+  $("fDays").innerHTML=draft.map((d,i)=>`<button class="chip ${d?"on":""}" data-d="${i}" aria-pressed="${!!d}" aria-label="${FULL[i]}">${D[i]}</button>`).join("");
+}
+function openSheet(id){
+  editing=id;const a=alarms.find(x=>x.id===id);
+  $("sTitle").textContent=a?"Edit alarm":"New alarm";
+  $("fTime").value=a?`${p2(a.h)}:${p2(a.m)}`:"07:00";
+  $("fLabel").value=a?a.label:"";
+  $("fMission").value=a?a.mission:"Scan toothbrush";
+  fillSounds();$("fSound").value=a?a.sound:"Radar";
+  draft=a?[...a.days]:[1,1,1,1,1,0,0];
+  $("bDel").style.display=a?"":"none";
+  drawDays();$("scrim").classList.add("on");$("sheet").classList.add("on");
+}
+function closeSheet(){stopPreview();$("scrim").classList.remove("on");$("sheet").classList.remove("on")}
+
+document.addEventListener("click",e=>{
+  const tog=e.target.closest("[data-tog]");
+  if(tog){e.stopPropagation();const a=alarms.find(x=>x.id==tog.dataset.tog);a.on=!a.on;render();
+    if(a.on){const n=nextAlarm();if(n&&n.a.id===a.id)toast(`Rings in ${untilText(n.d)}`)}return}
+  const ed=e.target.closest("[data-edit]");
+  if(ed){openSheet(+ed.dataset.edit);return}
+  const dd=e.target.closest("[data-d]");
+  if(dd){draft[+dd.dataset.d]^=1;drawDays()}
+});
+document.addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches(".card[data-edit]")){e.preventDefault();openSheet(+e.target.dataset.edit)}
+  if(e.key==="Escape")closeSheet();
+});
+$("tMain").onclick=()=>show("main");
+$("tAlarms").onclick=()=>show("alarms");
+$("addBtn").onclick=()=>openSheet(null);
+$("scrim").onclick=closeSheet;
+$("bCancel").onclick=closeSheet;
+$("bDel").onclick=()=>{alarms=alarms.filter(a=>a.id!==editing);closeSheet();render();toast("Alarm deleted")};
+$("bSave").onclick=()=>{
+  const [h,m]=($("fTime").value||"07:00").split(":").map(Number);
+  const data={label:$("fLabel").value.trim()||"Alarm",h,m,days:[...draft],on:true,mission:$("fMission").value,sound:$("fSound").value};
+  if(editing){Object.assign(alarms.find(x=>x.id===editing),data)}else{alarms.push({id:nextId++,...data})}
+  alarms.sort((a,b)=>a.h*60+a.m-(b.h*60+b.m));
+  closeSheet();render();
+  const n=nextAlarm();toast(n?`Next alarm in ${untilText(n.d)}`:"Alarm saved");
+};
+/* Custom tones: kept in memory for this session */
+const BUILT=["Radar","Slow rise","Twinkle","Uplift"];
+let customSounds=[],audio=null;
+function fillSounds(){
+  const s=$("fSound");s.innerHTML="";
+  BUILT.forEach(n=>s.add(new Option(n)));
+  if(customSounds.length){const g=document.createElement("optgroup");g.label="From your gallery";customSounds.forEach(c=>g.appendChild(new Option(c.name)));s.appendChild(g)}
+}
+function stopPreview(){if(audio){audio.pause();audio=null}$("bPrev").textContent="▶ Play"}
+function preview(){
+  if(audio){stopPreview();return}
+  const name=$("fSound").value,c=customSounds.find(x=>x.name===name);
+  if(c){
+    audio=new Audio(c.url);audio.onended=stopPreview;
+    audio.play().catch(()=>{stopPreview();toast("This file can’t be played")});
+    $("bPrev").textContent="■ Stop";return;
+  }
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const f={"Radar":880,"Slow rise":440,"Twinkle":1320,"Uplift":660}[name]||660;
+    [0,.25,.5].forEach((t,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),T=ctx.currentTime+t;
+      o.frequency.value=f*(1+i*.25);o.connect(g);g.connect(ctx.destination);
+      g.gain.setValueAtTime(.2,T);g.gain.exponentialRampToValueAtTime(.001,T+.22);o.start(T);o.stop(T+.25)});
+  }catch(e){}
+}
+$("bPrev").onclick=preview;
+$("fSound").onchange=stopPreview;
+$("bPick").onclick=()=>$("fFile").click();
+$("fFile").onchange=e=>{
+  const files=[...e.target.files];
+  files.forEach(f=>{
+    const base=f.name.replace(/\.[^.]+$/,"").slice(0,24)||"Custom tone";
+    let n=base,k=2;
+    while([...BUILT,...customSounds.map(c=>c.name)].includes(n))n=base+" "+k++;
+    customSounds.push({name:n,url:URL.createObjectURL(f)});
+  });
+  if(files.length){
+    stopPreview();fillSounds();
+    const last=customSounds[customSounds.length-1].name;
+    $("fSound").value=last;
+    toast(files.length>1?`${files.length} tones added`:`Added “${last}”`);
+  }
+  e.target.value="";
+};
+
+/* ---- Native app layer (Capacitor) ---- */
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const PL=NATIVE?CAP.Plugins:{},LN=PL.LocalNotifications,PREF=PL.Preferences,FS=PL.Filesystem;
+const kvGet=async k=>{try{if(PREF){const r=await PREF.get({key:k});return r.value?JSON.parse(r.value):null}const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
+const kvSet=async(k,v)=>{try{const t=JSON.stringify(v);if(PREF)await PREF.set({key:k,value:t});else localStorage.setItem(k,t)}catch(e){}};
+let loaded=false,pt=null,tick=null,ctxA=null,ringing=null;
+
+function persist(){
+  if(!loaded)return;clearTimeout(pt);
+  pt=setTimeout(()=>{kvSet("state",{alarms,nextId,tones:customSounds.filter(c=>c.file).map(c=>({name:c.name,file:c.file}))});schedule()},200);
+}
+async function schedule(){
+  if(!LN)return;
+  try{
+    const pend=await LN.getPending();
+    if(pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+    const list=[];
+    alarms.filter(a=>a.on).forEach(a=>{
+      const base={title:a.label||"Alarm",body:`${p2(a.h)}:${p2(a.m)} · ${a.mission}`,channelId:"alarms",extra:{alarmId:a.id}};
+      if(a.days.some(Boolean)){
+        a.days.forEach((d,i)=>{if(d)list.push({...base,id:a.id*10+i+1,schedule:{on:{weekday:((i+1)%7)+1,hour:a.h,minute:a.m},allowWhileIdle:true}})});
+      }else{
+        const d=new Date();d.setHours(a.h,a.m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);
+        list.push({...base,id:a.id*10+8,schedule:{at:d,allowWhileIdle:true}});
+      }
+    });
+    if(list.length)await LN.schedule({notifications:list});
+  }catch(err){console.error(err)}
+}
+function startTone(name){
+  stopTone();const c=customSounds.find(x=>x.name===name);
+  if(c){audio=new Audio(c.url);audio.loop=true;audio.play().catch(()=>{});return}
+  const f={"Radar":880,"Slow rise":440,"Twinkle":1320,"Uplift":660}[name]||660;
+  const beep=()=>{try{ctxA=ctxA||new (window.AudioContext||window.webkitAudioContext)();const o=ctxA.createOscillator(),g=ctxA.createGain(),T=ctxA.currentTime;
+    o.frequency.value=f;o.connect(g);g.connect(ctxA.destination);g.gain.setValueAtTime(.3,T);g.gain.exponentialRampToValueAtTime(.001,T+.5);o.start(T);o.stop(T+.55)}catch(e){}};
+  beep();tick=setInterval(beep,900);
+}
+function stopTone(){if(audio){audio.pause();audio=null}if(tick){clearInterval(tick);tick=null}}
+function ring(id){
+  const a=alarms.find(x=>x.id===id);if(!a)return;ringing=a;
+  $("rTime").textContent=`${p2(a.h)}:${p2(a.m)}`;$("rLabel").textContent=a.label;$("rMission").textContent="Mission: "+a.mission;
+  $("ringov").classList.add("on");startTone(a.sound);
+}
+$("rStop").onclick=()=>{
+  stopTone();$("ringov").classList.remove("on");
+  if(ringing&&!ringing.days.some(Boolean)){ringing.on=false;render()}
+  ringing=null;
+};
+async function toneUrl(c){try{const r=await FS.getUri({path:c.file,directory:"DATA"});return CAP.convertFileSrc(r.uri)}catch(e){return null}}
+
+$("fFile").onchange=async e=>{
+  const files=[...e.target.files];
+  for(const f of files){
+    const base=f.name.replace(/\.[^.]+$/,"").slice(0,24)||"Custom tone";
+    let n=base,k=2;
+    while([...BUILT,...customSounds.map(c=>c.name)].includes(n))n=base+" "+k++;
+    const c={name:n,url:URL.createObjectURL(f)};
+    if(FS){
+      try{
+        const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.onerror=rej;r.readAsDataURL(f)});
+        const ext=(f.name.match(/\.\w{2,5}$/)||[".mp3"])[0];
+        const file="tones/"+Date.now()+"_"+n.replace(/[^\w-]/g,"_")+ext;
+        await FS.writeFile({path:file,data,directory:"DATA",recursive:true});c.file=file;
+      }catch(err){toast("Couldn’t save this tone")}
+    }
+    customSounds.push(c);
+  }
+  if(files.length){
+    stopPreview();fillSounds();
+    const last=customSounds[customSounds.length-1].name;$("fSound").value=last;
+    toast(files.length>1?`${files.length} tones added`:`Added “${last}”`);persist();
+  }
+  e.target.value="";
+};
+
+async function setupNative(){
+  if(!LN)return;
+  try{
+    await LN.requestPermissions();
+    if(LN.checkExactNotificationSetting){const st=await LN.checkExactNotificationSetting();if(st.exact_alarm!=="granted")await LN.changeExactNotificationSetting()}
+    await LN.createChannel({id:"alarms",name:"Alarms",description:"Alarm alerts",importance:5,visibility:1,vibration:true});
+    LN.addListener("localNotificationReceived",n=>ring(n.extra&&n.extra.alarmId));
+    LN.addListener("localNotificationActionPerformed",e=>ring(e.notification.extra&&e.notification.extra.alarmId));
+    await schedule();
+  }catch(err){console.error(err)}
+}
+(async()=>{
+  const saved=await kvGet("state");
+  if(saved){
+    alarms=saved.alarms||alarms;nextId=saved.nextId||nextId;customSounds=[];
+    for(const t of (saved.tones||[])){const u=FS?await toneUrl(t):null;if(u)customSounds.push({name:t.name,file:t.file,url:u})}
+  }
+  loaded=true;fillSounds();render();await setupNative();
+})();
+fillSounds();
+render();
+</script>
+</body>
+</html>
