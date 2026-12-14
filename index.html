@@ -103,8 +103,8 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.02em}
     <input type="time" id="fTime" value="07:00" aria-label="Time">
     <label for="fLabel">Label</label>
     <input id="fLabel" maxlength="24" placeholder="Morning routine">
-    <label for="fMission">Wake-up mission</label>
-    <select id="fMission"><option>Scan toothbrush</option><option>5 math problems</option><option>Pattern lock</option><option>30 squats</option></select>
+    <label for="fMission">Wake-up task</label>
+    <input id="fMission" maxlength="40" placeholder="e.g. Drink a glass of water" autocomplete="off">
     <label for="fSound">Sound</label>
     <div class="snd"><select id="fSound" aria-label="Sound"></select><button id="bPrev" type="button">▶ Play</button></div>
     <button class="pick" id="bPick" type="button">＋ Add tone from gallery</button>
@@ -166,7 +166,7 @@ function renderMain(){
     <div class="name">${esc(nx.a.label)}</div>
     <div class="time">${p2(nx.a.h)}:${p2(nx.a.m)}</div>
     <div class="when">${whenText(nx.d)}</div>
-    <div class="pair"><div><b>${esc(nx.a.mission)}</b><span>Mission</span></div><div><b>${esc(nx.a.sound)}</b><span>Sound</span></div></div>
+    <div class="pair"><div><b>${esc(nx.a.mission||"No task")}</b><span>Task</span></div><div><b>${esc(nx.a.sound)}</b><span>Sound</span></div></div>
     <button class="edit" data-edit="${nx.a.id}" aria-label="Edit next alarm">✎</button>`
     :`<small>Next alarm</small><div class="none">No alarms on.<br>Tap + to add one.</div>`;
   $("main").innerHTML=`
@@ -183,7 +183,7 @@ function renderAlarms(){
         <div class="${a.on?"":"off"}"><div class="lab">${esc(a.label||"Alarm")}</div><div class="t">${t12(a)}</div></div>
         <button class="sw ${a.on?"on":""}" data-tog="${a.id}" role="switch" aria-checked="${a.on}" aria-label="Toggle ${esc(a.label)}"></button>
       </div>
-      <div class="meta ${a.on?"":"off"}">${esc(a.mission)} · ${esc(a.sound)}</div>
+      <div class="meta ${a.on?"":"off"}">${a.mission?esc(a.mission)+" · ":""}${esc(a.sound)}</div>
       <div class="chips ${a.on?"":"off"}">${a.days.map((d,i)=>`<span class="chip ${d?"on":""}">${D[i]}</span>`).join("")}</div>
     </div>`).join("")||`<p style="color:var(--mute)">No alarms yet. Tap + to add one.</p>`;
 }
@@ -204,7 +204,7 @@ function openSheet(id){
   $("sTitle").textContent=a?"Edit alarm":"New alarm";
   $("fTime").value=a?`${p2(a.h)}:${p2(a.m)}`:"07:00";
   $("fLabel").value=a?a.label:"";
-  $("fMission").value=a?a.mission:"Scan toothbrush";
+  $("fMission").value=a?a.mission:"";
   fillSounds();$("fSound").value=a?a.sound:"Radar";
   draft=a?[...a.days]:[1,1,1,1,1,0,0];
   $("bDel").style.display=a?"":"none";
@@ -233,7 +233,7 @@ $("bCancel").onclick=closeSheet;
 $("bDel").onclick=()=>{alarms=alarms.filter(a=>a.id!==editing);closeSheet();render();toast("Alarm deleted")};
 $("bSave").onclick=()=>{
   const [h,m]=($("fTime").value||"07:00").split(":").map(Number);
-  const data={label:$("fLabel").value.trim()||"Alarm",h,m,days:[...draft],on:true,mission:$("fMission").value,sound:$("fSound").value};
+  const data={label:$("fLabel").value.trim()||"Alarm",h,m,days:[...draft],on:true,mission:$("fMission").value.trim(),sound:$("fSound").value};
   if(editing){Object.assign(alarms.find(x=>x.id===editing),data)}else{alarms.push({id:nextId++,...data})}
   alarms.sort((a,b)=>a.h*60+a.m-(b.h*60+b.m));
   closeSheet();render();
@@ -302,7 +302,7 @@ async function schedule(){
     if(pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
     const list=[];
     alarms.filter(a=>a.on).forEach(a=>{
-      const base={title:a.label||"Alarm",body:`${p2(a.h)}:${p2(a.m)} · ${a.mission}`,channelId:"alarms",extra:{alarmId:a.id}};
+      const base={title:a.label||"Alarm",body:`${p2(a.h)}:${p2(a.m)} · ${a.mission||"Time to wake up"}`,channelId:"alarms",extra:{alarmId:a.id}};
       if(a.days.some(Boolean)){
         a.days.forEach((d,i)=>{if(d)list.push({...base,id:a.id*10+i+1,schedule:{on:{weekday:((i+1)%7)+1,hour:a.h,minute:a.m},allowWhileIdle:true}})});
       }else{
@@ -324,7 +324,7 @@ function startTone(name){
 function stopTone(){if(audio){audio.pause();audio=null}if(tick){clearInterval(tick);tick=null}}
 function ring(id){
   const a=alarms.find(x=>x.id===id);if(!a)return;ringing=a;
-  $("rTime").textContent=`${p2(a.h)}:${p2(a.m)}`;$("rLabel").textContent=a.label;$("rMission").textContent="Mission: "+a.mission;
+  $("rTime").textContent=`${p2(a.h)}:${p2(a.m)}`;$("rLabel").textContent=a.label;$("rMission").textContent=a.mission?"Task: "+a.mission:"";
   $("ringov").classList.add("on");startTone(a.sound);
 }
 $("rStop").onclick=()=>{
