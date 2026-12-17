@@ -57,6 +57,8 @@ public class AlarmBridge extends Plugin {
   static long nextTime(JSONObject a) {
     JSONArray d = a.optJSONArray("days");
     boolean any = hasDays(a);
+    // An unscheduled one-time entry skipped by today's late-shift must not roll over to tomorrow.
+    if (!any && !a.optString("skip", "").isEmpty()) return -1;
     Calendar now = Calendar.getInstance();
     for (int i = 0; i < 8; i++) {
       Calendar t = (Calendar) now.clone();
@@ -78,7 +80,14 @@ public class AlarmBridge extends Plugin {
     return PendingIntent.getBroadcast(c, id, in, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
   }
 
-  static void scheduleAll(Context c) {
+  static boolean canScheduleExact(Context c) {
+    if (Build.VERSION.SDK_INT < 31) return true;
+    AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+    return am != null && am.canScheduleExactAlarms();
+  }
+
+  static boolean scheduleAll(Context c) {
+    if (!canScheduleExact(c)) return false;
     try {
       AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
       JSONArray list = new JSONArray(c.getSharedPreferences(PREFS, 0).getString("json", "[]"));
@@ -93,14 +102,82 @@ public class AlarmBridge extends Plugin {
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, show), pi);
       }
+      return true;
     } catch (Exception e) {
       e.printStackTrace();
+      return false;
+    }
+  }
+
+  @PluginMethod
+  public void exactAlarmStatus(PluginCall call) {
+    JSObject o = new JSObject();
+    o.put("granted", canScheduleExact(getContext()));
+    call.resolve(o);
+  }
+
+  @PluginMethod
+  public void requestExactAlarmAccess(PluginCall call) {
+    Context c = getContext();
+    try {
+      if (Build.VERSION.SDK_INT >= 31 && !canScheduleExact(c)) {
+        Intent i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+            Uri.parse("package:" + c.getPackageName()));
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        c.startActivity(i);
+      }
+      call.resolve();
+    } catch (Exception e) {
+      call.reject("Unable to open exact-alarm settings", e);
+    }
+  }
+
+  @PluginMethod
+  public void fullScreenIntentStatus(PluginCall call) {
+    boolean granted = true;
+    if (Build.VERSION.SDK_INT >= 34) {
+      NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+      try {
+        java.lang.reflect.Method method = nm == null ? null : nm.getClass().getMethod("canUseFullScreenIntent");
+        granted = method != null && Boolean.TRUE.equals(method.invoke(nm));
+      } catch (Exception e) { granted = false; }
+    }
+    JSObject o = new JSObject();
+    o.put("granted", granted);
+    call.resolve(o);
+  }
+
+  @PluginMethod
+  public void requestFullScreenIntentAccess(PluginCall call) {
+    Context c = getContext();
+    try {
+      if (Build.VERSION.SDK_INT >= 34) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        boolean allowed = false;
+        try {
+          java.lang.reflect.Method method = nm == null ? null : nm.getClass().getMethod("canUseFullScreenIntent");
+          allowed = method != null && Boolean.TRUE.equals(method.invoke(nm));
+        } catch (Exception e) {}
+        if (!allowed) {
+          Intent i = new Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT",
+              Uri.parse("package:" + c.getPackageName()));
+          i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+          c.startActivity(i);
+        }
+      }
+      call.resolve();
+    } catch (Exception e) {
+      call.reject("Unable to open full-screen notification settings", e);
     }
   }
 
   @PluginMethod
   public void schedule(PluginCall call) {
     Context c = getContext();
+    if (!canScheduleExact(c)) {
+      call.reject("Exact-alarm access is required. Allow Alarms & reminders in Android settings.");
+      return;
+    }
     SharedPreferences sp = c.getSharedPreferences(PREFS, 0);
     try {
       AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
@@ -108,7 +185,10 @@ public class AlarmBridge extends Plugin {
       for (int i = 0; i < old.length(); i++) am.cancel(alarmIntent(c, old.getJSONObject(i).getInt("id")));
     } catch (Exception e) {}
     sp.edit().putString("json", call.getString("json", "[]")).apply();
-    scheduleAll(c);
+    if (!scheduleAll(c)) {
+      call.reject("Could not schedule alarms. Check Android alarm access and try again.");
+      return;
+    }
     call.resolve();
   }
 
@@ -266,21 +346,43 @@ public class AlarmService extends Service {
     }
   }
 
-  void play(Uri u, boolean loop) throws Exception {
-    mp = new MediaPlayer();
-    mp.setAudioAttributes(new AudioAttributes.Builder()
+  void play(Uri u, boolean loop) throws Exception { play(u, loop, false); }
+
+  void play(Uri u, boolean loop, boolean fallback) throws Exception {
+    final MediaPlayer player = new MediaPlayer();
+    mp = player;
+    player.setAudioAttributes(new AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ALARM)
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-    mp.setDataSource(this, u);
-    mp.setLooping(loop);
-    mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
-    mp.prepare();
+    player.setDataSource(this, u);
+    player.setLooping(loop);
+    player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
     if (!loop) {
-      mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+      player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
         public void onCompletion(MediaPlayer m) { afterTone(); }
       });
     }
-    mp.start();
+    player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+      public boolean onError(MediaPlayer m, int what, int extra) {
+        try { m.release(); } catch (Exception e) {}
+        if (mp == m) mp = null;
+        if (!fallback) {
+          try {
+            Uri d = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            if (d == null) d = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+            if (d != null) { play(d, loop, true); return true; }
+          } catch (Exception e) {}
+        }
+        afterTone();
+        return true;
+      }
+    });
+    player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+      public void onPrepared(MediaPlayer m) {
+        try { if (mp == m) m.start(); } catch (Exception e) { afterTone(); }
+      }
+    });
+    player.prepareAsync();
   }
 
   void afterTone() {
@@ -301,7 +403,10 @@ public class AlarmService extends Service {
 
   void releaseMedia() {
     h.removeCallbacksAndMessages(null);
-    try { if (mp != null) { mp.stop(); mp.release(); } } catch (Exception e) {}
+    if (mp != null) {
+      try { mp.stop(); } catch (Exception e) {}
+      try { mp.release(); } catch (Exception e) {}
+    }
     mp = null;
     try { if (vib != null) vib.cancel(); } catch (Exception e) {}
     try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Exception e) {}
@@ -423,9 +528,10 @@ if "AlarmService" not in m:
 if "TTS_SERVICE" not in m:
     m = m.replace("<application", '<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>\n    <application', 1)
 for p in ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "USE_FULL_SCREEN_INTENT",
-          "SYSTEM_ALERT_WINDOW", "RECEIVE_BOOT_COMPLETED", "VIBRATE", "WAKE_LOCK",
-          "POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM", "USE_EXACT_ALARM"]:
+          "RECEIVE_BOOT_COMPLETED", "VIBRATE", "WAKE_LOCK",
+          "POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM"]:
     if 'android.permission.%s"' % p not in m:
         m = m.replace("</manifest>", '    <uses-permission android:name="android.permission.%s"/>\n</manifest>' % p, 1)
+m = m.replace('    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>\n', "")
 open(MF, "w", encoding="utf-8").write(m)
 print("native alarm files installed")

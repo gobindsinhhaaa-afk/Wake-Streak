@@ -5,13 +5,13 @@
 <title>Wake Streak</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f2f4f9;--card:#fff;--ink:#101218;--mute:#7b8394;--line:#e3e7ef;--chip:#e8ecf4;--ac:#2f7bf5;--ac2:#8fbaff;--tint:#dce9ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f2f4f9;--card:#fff;--ink:#101218;--mute:#7b8394;--line:#e3e7ef;--chip:#e8ecf4;--ac:#2f7bf5;--ac2:#8fbaff;--tint:#dce9ff;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root{--bg:#0b0d12;--card:#171a22;--ink:#f5f6fa;--mute:#98a0b3;--line:#262b38;--chip:#232837;--tint:#17305f}}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;justify-content:center}
+body{background:var(--bg);color:var(--ink);font-family:Inter,Roboto,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;display:flex;justify-content:center}
 #app{position:relative;width:100%;max-width:430px;height:100%;overflow:hidden}
-.screen{position:absolute;inset:0;overflow-y:auto;padding:20px 18px 120px;display:none}
+.screen{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(116px + env(safe-area-inset-bottom,0px));display:none}
 .screen.on{display:block}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
@@ -23,14 +23,14 @@ h3{font-size:15px;margin:20px 0 8px}
 .chart{display:flex;gap:8px;align-items:flex-end;height:80px;margin:12px 0 16px}
 .bar1{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:10px;color:var(--mute)}
 .bar1 i{display:block;width:100%;background:var(--ac);border-radius:6px;min-height:3px}
-.next{position:relative;border-radius:28px;padding:22px 20px 0;color:#fff;text-align:center;min-height:300px;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 105%,#2f7bf5 0%,#173d85 45%,#060a14 85%)}
+.next{position:relative;border-radius:24px;padding:18px 20px 0;color:#fff;text-align:center;min-height:252px;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 105%,#2f7bf5 0%,#173d85 45%,#060a14 85%)}
 .next small{font-size:12px;opacity:.75}
-.next .name{margin-top:26px;color:var(--ac2);font-weight:600;font-size:15px}
-.next .time{font-size:68px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:4px}
+.next .name{margin-top:16px;color:var(--ac2);font-weight:600;font-size:15px}
+.next .time{font-size:clamp(54px,16vw,66px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:4px}
 .next .when{margin-top:10px;color:var(--ac2);font-size:13px}
 .next .none{margin:auto 0;font-size:18px;opacity:.85}
 .next .pair{margin-top:auto;border-top:1px solid rgba(255,255,255,.25);display:grid;grid-template-columns:1fr 1fr}
-.next .pair div{padding:16px 0 18px;text-align:center}
+.next .pair div{padding:12px 0 14px;text-align:center}
 .next .pair div+div{border-left:1px solid rgba(255,255,255,.25)}
 .next .pair b{display:block;font-size:15px}
 .next .pair span{font-size:11px;opacity:.7}
@@ -46,26 +46,26 @@ h3{font-size:15px;margin:20px 0 8px}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .sw.on{background:var(--ac)}.sw.on::after{transform:translateX(20px)}
 .off{opacity:.55}
-.bar{position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;z-index:5}
+.bar{position:absolute;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;z-index:5}
 .tabs{flex:1;display:flex;background:var(--card);border-radius:30px;padding:5px;box-shadow:0 6px 24px rgba(0,0,0,.16)}
-.tabs button{flex:1;padding:12px 0;border-radius:24px;font-size:12px;font-weight:700;color:var(--mute);text-align:center}
+.tabs button{flex:1;min-height:44px;padding:12px 0;border-radius:24px;font-size:12px;font-weight:700;color:var(--mute);text-align:center}
 .tabs button.on{background:var(--chip);color:var(--ac)}
-.add{width:58px;height:58px;border-radius:50%;background:var(--ac);color:#fff;font-size:30px;line-height:1;text-align:center;box-shadow:0 6px 20px rgba(47,123,245,.5)}
+.add{width:54px;height:54px;flex:none;border-radius:50%;background:var(--ac);color:#fff;font-size:30px;line-height:1;text-align:center;box-shadow:0 6px 20px rgba(47,123,245,.5)}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20}
 .scrim.on{display:block}
-.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:var(--card);border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));z-index:21;transform:translateY(105%);transition:transform .25s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height: min(92%, calc(100% - env(safe-area-inset-top,0px) - 12px));overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));z-index:21;transform:translateY(105%);transition:transform .25s}
 .sheet.on{transform:none}
 .sheet label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px}
 .sheet input,.sheet select,.sheet textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
 .sheet input[type=time]{font-size:28px;font-weight:800}
 .chips{display:flex;gap:6px;justify-content:space-between}
-.chip{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--chip);color:var(--mute);text-align:center}
+.chip{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--chip);color:var(--mute);text-align:center}
 .chip.on{background:var(--tint);color:var(--ac)}
 .vrow{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:16px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tile{display:flex;align-items:center;gap:8px;background:var(--chip);border:2px solid transparent;border-radius:14px;padding:6px;font-size:12px;position:relative;min-height:52px}
+.tile{display:flex;align-items:center;gap:8px;min-width:0;background:var(--chip);border:2px solid transparent;border-radius:14px;padding:6px;font-size:12px;position:relative;min-height:52px}
 .tile.on{border-color:var(--ac)}
-.tile img,.tile .ph{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none;background:var(--card);display:grid;place-items:center;font-style:normal}
+.tile span{min-width:0;overflow-wrap:anywhere}.tile img,.tile .ph{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none;background:var(--card);display:grid;place-items:center;font-style:normal}
 .tile em{position:absolute;top:-7px;right:-4px;width:20px;height:20px;border-radius:50%;background:#d33;color:#fff;font-style:normal;font-size:13px;display:grid;place-items:center}
 .pickb{width:100%;margin-top:8px;padding:12px;border-radius:12px;background:var(--tint);color:var(--ac);font-weight:700;font-size:14px;text-align:center}
 .ck{display:flex;gap:10px;align-items:center;width:100%;padding:12px;border-radius:12px;background:var(--chip);margin-bottom:8px}
@@ -86,7 +86,8 @@ h3{font-size:15px;margin:20px 0 8px}
 .pimg{width:100%;border-radius:12px;display:block}
 .card .mini{padding:6px 10px;margin-left:2px}
 @media (min-width:600px){body{align-items:center;background:#cfdcf2}#app{height:min(860px,94vh);border-radius:44px;box-shadow:0 0 0 9px #2f7bf5,0 30px 60px rgba(0,0,0,.25)}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:360px){.screen{padding-left:14px;padding-right:14px}.next .time{font-size:54px}.mini{padding:7px 9px}.bar{left:10px;right:10px;gap:7px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -122,6 +123,11 @@ const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlat
 const PL=NATIVE?CAP.Plugins:{},LN=PL.LocalNotifications,PREF=PL.Preferences,FS=PL.Filesystem,AB=PL.AlarmBridge;
 const kvGet=async k=>{try{if(PREF){const r=await PREF.get({key:k});return r.value?JSON.parse(r.value):null}const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
 const kvSet=async(k,v)=>{try{const t=JSON.stringify(v);if(PREF)await PREF.set({key:k,value:t});else localStorage.setItem(k,t)}catch(e){}};
+const toneDB=()=>new Promise((resolve,reject)=>{if(!window.indexedDB){reject(new Error("IndexedDB unavailable"));return}const q=indexedDB.open("wake-streak-assets",1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains("audio"))q.result.createObjectStore("audio")};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
+async function saveBrowserTone(id,blob){const db=await toneDB();return new Promise((resolve,reject)=>{const tx=db.transaction("audio","readwrite");tx.objectStore("audio").put(blob,id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
+async function getBrowserTone(id){const db=await toneDB();return new Promise((resolve,reject)=>{const q=db.transaction("audio","readonly").objectStore("audio").get(id);q.onsuccess=()=>{db.close();resolve(q.result||null)};q.onerror=()=>{db.close();reject(q.error)}})}
+async function removeBrowserTone(id){try{const db=await toneDB();await new Promise((resolve,reject)=>{const tx=db.transaction("audio","readwrite");tx.objectStore("audio").delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch(e){}}
+
 
 const SEED=[
 ["alarm","Wake up",7,30,["Make the bed","15 min direct sunlight in the eyes"],15],
@@ -156,7 +162,7 @@ const nat=ref=>{const s=snd(ref);return(s&&s.native)||""};
 
 function score(d){const due=S.items.filter(i=>i.on&&i.days[dow(d)]);if(!due.length)return 0;const H=S.hist[key(d)]||{};return due.filter(i=>H[i.id]&&H[i.id].d).length/due.length}
 function streakDays(){let n=0;const d=new Date();if(score(d)<.8)d.setDate(d.getDate()-1);while(score(d)>=.8&&n<365){n++;d.setDate(d.getDate()-1)}return n}
-function nextItem(){const now=new Date();let best=null;S.items.filter(i=>i.on).forEach(i=>{for(let n=0;n<8;n++){const d=new Date(now);d.setDate(now.getDate()+n);d.setHours(i.h,i.m,0,0);if(d>now&&(i.days.some(Boolean)?i.days[dow(d)]:true)){if(!best||d<best.d)best={i,d};break}}});return best}
+function nextItem(){const now=new Date();let best=null;const late=S.late&&S.late.d===key(now)?S.late:null;S.items.filter(i=>i.on).forEach(i=>{for(let n=0;n<8;n++){const d=new Date(now);d.setDate(now.getDate()+n);const day=dow(d),base=i.h*60+i.m,scheduledToday=i.days.some(Boolean)?!!i.days[dow(now)]:true,shift=!!(late&&n===0&&base>=late.from&&scheduledToday),mins=base+(shift?late.min:0);d.setHours(Math.floor(mins/60),mins%60,0,0);if(d>now&&(i.days.some(Boolean)?i.days[day]:true)){if(!best||d<best.d)best={i,d,shift};break}}});return best}
 function untilText(d){const m=Math.max(1,Math.round((d-new Date())/6e4)),h=Math.floor(m/60);return "in "+(h?h+"h "+m%60+"m":m+"m")}
 
 function tile(act,f,ref,n,img,sel,del){return `<button class="tile ${sel===ref?"on":""}" data-a="${act}|${f}|${ref}" data-f="${f}">${img?`<img src="${img}" alt="">`:`<i class="ph">♪</i>`}<span>${esc(n)}</span>${del?`<em data-a="deltone|${ref.slice(2)}">×</em>`:""}</button>`}
@@ -172,7 +178,7 @@ function renderToday(){
   const due=S.items.filter(i=>i.on&&i.days[dow(now)]).sort((a,b)=>a.h*60+a.m-(b.h*60+b.m));
   const bars=[...Array(7)].map((_,n)=>{const d=new Date();d.setDate(d.getDate()-6+n);return `<div class="bar1"><i style="height:${Math.round(score(d)*100)}%"></i><span>${FULL[dow(d)][0]}</span></div>`}).join("");
   const nx=nextItem();
-  const card=nx?`<small>Next up</small><div class="name">${esc(nx.i.label)}</div><div class="time">${p2(nx.i.h)}:${p2(nx.i.m)}</div><div class="when">${untilText(nx.d)}</div><div class="pair"><div><b>${nx.i.warn?nx.i.warn+" min":"None"}</b><span>Warning</span></div><div><b>${nx.i.list.length}</b><span>Tasks</span></div></div>`:`<div class="none">Nothing scheduled.<br>Tap + to add a block.</div>`;
+  const card=nx?`<small>Next up</small><div class="name">${esc(nx.i.label)}</div><div class="time">${p2(nx.d.getHours())}:${p2(nx.d.getMinutes())}</div><div class="when">${untilText(nx.d)}${nx.shift?" · delayed":""}</div><div class="pair"><div><b>${nx.i.warn?nx.i.warn+" min":"None"}</b><span>Warning</span></div><div><b>${nx.i.list.length}</b><span>Tasks</span></div></div>`:`<div class="none">Nothing scheduled.<br>Tap + to add a block.</div>`;
   $("today").innerHTML=`<div class="hd"><div class="top">🔥 Streak</div><div><button class="mini" data-a="late">⏱ Late</button> <button class="mini" data-a="more">⋯</button></div></div><h1>${streakDays()} days</h1><div class="score">Today: ${Math.round(score(now)*100)}% done</div><div class="chart">${bars}</div>${waterCard()}<div class="next">${card}</div><h3>Today</h3>`+
   due.map(i=>{const r=H[i.id]||{c:[],d:false};const c=r.c.filter(Boolean).length;return `<button class="card row" data-a="det|${i.id}"><div><div class="lab">${esc(i.label)}</div><div class="t2">${tshow(i)}</div></div><span class="pill ${r.d?"on":""}">${r.d?"Done":c+"/"+i.list.length}</span></button>`}).join("");
 }
@@ -210,8 +216,8 @@ ${al?`<div class="vrow"><span>Awake check (tap again within 2 min)</span><button
 }
 function saveItem(){
   const [h,m]=($("eT").value||"07:00").split(":").map(Number);
-  E.h=h;E.m=m;E.label=$("eL").value.trim()||"Block";E.list=$("eC").value.split("\n").map(s=>s.trim()).filter(Boolean);E.warn=+$("eW").value;
-  if($("eD")){E.dur=+$("eD").value||0;E.nudge=+$("eN").value||0;E.nt=$("eNt").value.trim()}
+  E.h=Math.max(0,Math.min(23,Number.isFinite(h)?h:7));E.m=Math.max(0,Math.min(59,Number.isFinite(m)?m:0));E.label=$("eL").value.trim()||"Block";E.list=$("eC").value.split("\n").map(s=>s.trim()).filter(Boolean);E.warn=+$("eW").value;
+  if($("eD")){E.dur=Math.max(0,Math.min(600,Number($("eD").value)||0));E.nudge=Math.max(0,Math.min(30,Number($("eN").value)||0));E.nt=$("eNt").value.trim()}
   if(E.id){S.items[S.items.findIndex(x=>x.id===E.id)]=E}else{E.id=S.nextId++;S.items.push(E)}
   S.items.sort((a,b)=>a.h*60+a.m-(b.h*60+b.m));
   closeSheet();render();toast("Saved");
@@ -247,18 +253,18 @@ async function saveTone(){
   const name=($("tN").value.trim()||f.name.replace(/\.[^.]+$/,"")).slice(0,20);
   const t={id:"t"+Date.now(),name,slot:$("tS").value,img:""};
   const pf=$("tP").files[0];if(pf)t.img=await thumb(pf);
-  t.url=URL.createObjectURL(f);
   if(FS){try{const data=await b64(f),ext=(f.name.match(/\.\w{2,5}$/)||[".mp3"])[0];t.file="tones/"+t.id+ext;
-    await FS.writeFile({path:t.file,data,directory:"DATA",recursive:true});const r=await FS.getUri({path:t.file,directory:"DATA"});t.nativeUri=r.uri}catch(e){toast("Couldn’t save this tone");return}}
+    await FS.writeFile({path:t.file,data,directory:"DATA",recursive:true});const r=await FS.getUri({path:t.file,directory:"DATA"});t.nativeUri=r.uri;t.url=CAP.convertFileSrc(r.uri)}catch(e){toast("Couldn’t save this tone");return}}
+  else {try{t.blobKey=t.id;await saveBrowserTone(t.blobKey,f);t.url=URL.createObjectURL(f)}catch(e){toast("This browser cannot store the audio file");return}}
   S.tones.push(t);closeSheet();render();toast("Added “"+name+"”");
 }
 
 function wml(){return(S.hist[key(new Date())]||{}).w||0}
 function waterCard(){const w=wml(),g=S.goal||3500,pc=Math.min(100,Math.round(w/g*100));return `<div class="card"><div class="row"><div><div class="lab">💧 Water</div><div class="t2">${w} / ${g} ml</div></div><div><button class="mini" data-a="water|-250">−250</button><button class="mini" data-a="water|250">+250</button><button class="mini" data-a="water|500">+500</button></div></div><div class="wbar"><i style="width:${pc}%"></i></div></div>`}
-function tshow(i){const L=S.late&&S.late.d===key(new Date()),st=i.h*60+i.m,sh=L&&st>=S.late.from&&i.days[dow(new Date())]?S.late.min:0,v=st+sh;return p2(Math.floor(v/60)%24)+":"+p2(v%60)+(sh?" (+"+sh+")":"")}
+function tshow(i){const L=S.late&&S.late.d===key(new Date()),st=i.h*60+i.m,scheduledToday=i.days.some(Boolean)?!!i.days[dow(new Date())]:true,sh=L&&st>=S.late.from&&scheduledToday?S.late.min:0,v=st+sh;return p2(Math.floor(v/60)%24)+":"+p2(v%60)+(sh?" (+"+sh+")":"")}
 function openLate(){const L=S.late&&S.late.d===key(new Date());sheet(`<h2>Running late</h2><p class="meta">Shifts all remaining blocks today. ${L?"Now +"+S.late.min+" min.":""}</p><div class="acts"><button class="save" data-a="setlate|10">+10 min</button><button class="save" data-a="setlate|15">+15 min</button><button class="save" data-a="setlate|30">+30 min</button></div><div class="acts"><button class="cancel" data-a="setlate|0">Reset</button><button class="cancel" data-a="close">Close</button></div>`)}
 function setLate(m){const now=new Date(),k=key(now),L=S.late&&S.late.d===k;if(!m){S.late=null}else S.late={d:k,from:L?S.late.from:now.getHours()*60+now.getMinutes(),min:(L?S.late.min:0)+m};closeSheet();render();toast(m?"Remaining blocks +"+S.late.min+" min":"Back on schedule")}
-function openMore(){sheet(`<h2>More</h2><button class="pickb" data-a="shop">🛒 Weekly shopping list</button><button class="pickb" data-a="photos">📷 Progress photos</button><label>Daily water goal (ml)</label><input type="number" id="gW" value="${S.goal||3500}" min="500" step="250"><label>Backup / restore (sounds you added are not included)</label><textarea id="bk" rows="3" placeholder="Backup text appears here. Paste a backup here to restore."></textarea><div class="acts"><button class="cancel" data-a="backup">Backup</button><button class="cancel" data-a="restore">Restore</button></div><div class="acts"><button class="cancel" data-a="close">Close</button><button class="save" data-a="savemore">Save</button></div>`)}
+function openMore(){sheet(`<h2>More</h2><button class="pickb" data-a="shop">🛒 Weekly shopping list</button><button class="pickb" data-a="photos">📷 Progress photos</button><button class="pickb" data-a="alarmaccess">⏰ Android exact-alarm access</button><button class="pickb" data-a="fullscreenaccess">📱 Full-screen alarm display access</button><label>Daily water goal (ml)</label><input type="number" id="gW" value="${S.goal||3500}" min="500" step="250"><label>Backup / restore (sounds you added are not included)</label><textarea id="bk" rows="3" placeholder="Backup text appears here. Paste a backup here to restore."></textarea><div class="acts"><button class="cancel" data-a="backup">Backup</button><button class="cancel" data-a="restore">Restore</button></div><div class="acts"><button class="cancel" data-a="close">Close</button><button class="save" data-a="savemore">Save</button></div>`)}
 function openShop(){sheet(`<h2>Weekly shopping</h2><p class="meta">Based on your routine for 7 days. Tap to check off.</p>`+S.shop.map((x,n)=>`<button class="ck ${x.c?"on":""}" data-a="shopt|${n}"><b></b>${esc(x.t)}</button>`).join("")+`<label>Add item</label><input id="sN" maxlength="40" placeholder="Item"><div class="acts"><button class="cancel" data-a="shopclr">Clear checked</button><button class="save" data-a="shopadd">Add</button></div><div class="acts"><button class="cancel" data-a="close">Close</button></div>`)}
 function openPhotos(){const f=PH[0],l=PH[PH.length-1];sheet(`<h2>Progress photos</h2>`+(PH.length>1?`<div class="tiles"><div><div class="t2">First · ${f.d}</div><img class="pimg" src="${f.img}" alt=""></div><div><div class="t2">Latest · ${l.d}</div><img class="pimg" src="${l.img}" alt=""></div></div>`:`<p class="meta">Add a photo to start. With two or more you’ll see first vs latest.</p>`)+`<div class="tiles" style="margin-top:12px">`+PH.map((x,n)=>`<div class="tile" style="display:block"><img class="pimg" src="${x.img}" alt=""><div class="t2">${x.d}</div><em data-a="phdel|${n}">×</em></div>`).join("")+`</div><label>Add photo</label><input type="file" id="pF" accept="image/*"><div class="acts"><button class="cancel" data-a="close">Close</button><button class="save" data-a="phadd">Add</button></div>`)}
 async function addPhoto(){const f=$("pF").files[0];if(!f){toast("Choose a photo");return}const img=await thumb(f,360);if(!img){toast("Couldn’t read this photo");return}PH.push({d:key(new Date()),img});await kvSet("photos",PH);openPhotos()}
@@ -275,18 +281,20 @@ function act(a,p,el){switch(a){
   case "setdef":S.def[p[0]]=p[1];document.querySelectorAll('[data-f="'+p[0]+'"]').forEach(b=>b.classList.toggle("on",b===el));playRef(p[1]);persist();break;
   case "prev":playRef(p[1]);break;
   case "day":E.days[+p[0]]^=1;el.classList.toggle("on");break;
-  case "flag":E[p[0]]=!E[p[0]];el.classList.toggle("on");break;
+  case "flag":E[p[0]]=!E[p[0]];el.classList.toggle("on");el.setAttribute("aria-checked",String(!!E[p[0]]));break;
   case "save":saveItem();break;
   case "del":S.items=S.items.filter(x=>x.id!==E.id);closeSheet();render();toast("Deleted");break;
   case "close":closeSheet();break;
   case "addtone":openTone(p[0]);break;
   case "savetone":saveTone();break;
-  case "deltone":S.tones=S.tones.filter(t=>t.id!==p[0]);Object.keys(S.def).forEach(k=>{if(S.def[k]==="g:"+p[0])S.def[k]=""});render();break;
+  case "deltone":{const gone=S.tones.find(t=>t.id===p[0]);if(gone){if(gone.blobKey)removeBrowserTone(gone.blobKey);if(FS&&gone.file)FS.deleteFile({path:gone.file,directory:"DATA"}).catch(()=>{})}S.tones=S.tones.filter(t=>t.id!==p[0]);Object.keys(S.def).forEach(k=>{if(S.def[k]==="g:"+p[0])S.def[k]=""});render();break;}
   case "late":openLate();break;
   case "setlate":setLate(+p[0]);break;
   case "more":openMore();break;
+  case "alarmaccess":if(AB&&AB.requestExactAlarmAccess){AB.requestExactAlarmAccess().then(()=>toast("Return here after allowing Alarms & reminders")).catch(()=>toast("Could not open Android alarm settings"))}else toast("Native alarm settings are unavailable");break;
+  case "fullscreenaccess":if(AB&&AB.requestFullScreenIntentAccess){AB.requestFullScreenIntentAccess().then(()=>toast("Return here after allowing full-screen alarms")).catch(()=>toast("Could not open full-screen settings"))}else toast("Full-screen alarm settings are unavailable");break;
   case "savemore":S.goal=+$("gW").value||3500;closeSheet();render();break;
-  case "backup":{const j=JSON.stringify({items:S.items,nextId:S.nextId,def:S.def,hist:S.hist,goal:S.goal,shop:S.shop});$("bk").value=j;try{navigator.clipboard.writeText(j)}catch(e){}toast("Backup ready");break}
+  case "backup":{const j=JSON.stringify({items:S.items,nextId:S.nextId,def:S.def,hist:S.hist,goal:S.goal,shop:S.shop});$("bk").value=j;try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(j)}catch(e){}toast("Backup ready");break}
   case "restore":{try{const o=JSON.parse($("bk").value);if(!o.items)throw 0;S.items=o.items;S.nextId=o.nextId||S.nextId;S.def=Object.assign({},S.def,o.def||{});S.hist=o.hist||{};S.goal=o.goal||3500;S.shop=o.shop||S.shop;closeSheet();render();toast("Restored")}catch(e){toast("That backup isn’t valid")}break}
   case "water":{const k=key(new Date());S.hist[k]=S.hist[k]||{};S.hist[k].w=Math.max(0,(S.hist[k].w||0)+(+p[0]));render();break}
   case "shop":openShop();break;
@@ -305,23 +313,23 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
 function persist(){
   if(!loaded)return;clearTimeout(pt);
-  pt=setTimeout(()=>{kvSet("state2",{items:S.items,nextId:S.nextId,def:S.def,hist:S.hist,goal:S.goal,late:S.late,shop:S.shop,tones:S.tones.filter(t=>t.file).map(t=>({id:t.id,name:t.name,slot:t.slot,file:t.file,img:t.img}))});schedule()},250);
+  pt=setTimeout(()=>{kvSet("state2",{items:S.items,nextId:S.nextId,def:S.def,hist:S.hist,goal:S.goal,late:S.late,shop:S.shop,tones:S.tones.filter(t=>t.file||t.blobKey).map(t=>({id:t.id,name:t.name,slot:t.slot,file:t.file||"",blobKey:t.blobKey||"",img:t.img}))});schedule()},250);
 }
 function entries(){
   const out=[],now=new Date(),tk=key(now),nm=now.getHours()*60+now.getMinutes(),late=(S.late&&S.late.d===tk)?S.late:null,none=[0,0,0,0,0,0,0];
   S.items.filter(i=>i.on).forEach(i=>{
     const al=i.kind==="alarm",tone=nat(al?i.ss:(i.ss||S.def.start)),wt=nat(i.ws||S.def.warning),start=i.h*60+i.m;
     const mk=(id,kind,t,days,x)=>Object.assign({id,kind,h:Math.floor(t/60)%24,m:t%60,days,label:i.label,task:"",tone:"",vib:i.vib,repeat:false},x);
-    const task=i.list.slice(0,3).join(" · "),shift=!!(late&&start>=late.from&&i.days[dow(now)]),skip=shift?{skip:tk}:{};
+    const task=i.list.slice(0,3).join(" · "),scheduledToday=i.days.some(Boolean)?!!i.days[dow(now)]:true,shift=!!(late&&start>=late.from&&scheduledToday),skip=shift?{skip:tk}:{};
     const ringX={task,tone,repeat:i.repeat,check:i.check?1:0},warnX={tone:wt,speak:i.label+" in "+i.warn+" minutes"};
     out.push(mk(i.id*10+1,"ring",start,i.days,Object.assign({},ringX,skip)));
     if(i.warn>0){let t=start-i.warn,d=i.days;if(t<0){t+=1440;d=i.days.map((_,k)=>i.days[(k+1)%7])}out.push(mk(i.id*10+2,"warn",t,d,Object.assign({},warnX,skip)))}
-    if(i.nudge>0&&i.dur>0)for(let n=1;n*i.nudge<i.dur&&n<100;n++)out.push(mk(100000+i.id*100+n,"nudge",start+n*i.nudge,i.days,{task:i.nt||"Posture check",tone:nat(S.def.nudge)}));
-    if(shift){const t=start+late.min;if(t<1440&&t>nm){out.push(mk(i.id*10+3,"ring",t,none,ringX));if(i.warn>0&&t-i.warn>nm)out.push(mk(i.id*10+4,"warn",t-i.warn,none,warnX))}}
+    if(i.nudge>0&&i.dur>0)for(let n=1;n*i.nudge<i.dur&&n<100;n++){const nx=start+n*i.nudge,nxData={task:i.nt||"Posture check",tone:nat(S.def.nudge)};out.push(mk(100000+i.id*100+n,"nudge",nx,i.days,Object.assign({},nxData,skip)));if(shift&&nx+late.min>nm)out.push(mk(200000+i.id*100+n,"nudge",nx+late.min,none,nxData))}
+    if(shift){const t=start+late.min;if(t>nm){out.push(mk(i.id*10+3,"ring",t,none,ringX));if(i.warn>0&&t-i.warn>nm)out.push(mk(i.id*10+4,"warn",t-i.warn,none,warnX))}}
   });
   return out;
 }
-async function schedule(){if(!AB)return;try{await AB.schedule({json:JSON.stringify(entries())})}catch(e){console.error(e)}}
+async function schedule(){if(!AB)return;try{await AB.schedule({json:JSON.stringify(entries())});return true}catch(e){console.error("Alarm scheduling failed",e);if(document.visibilityState==="visible")toast("Alarm not scheduled. Check Android alarm access.");return false}}
 function ring(uid){
   const i=item(Math.floor(uid/10));if(!i)return;ringItem=i;
   $("rTime").textContent=p2(i.h)+":"+p2(i.m);$("rLabel").textContent=i.label;$("rMission").textContent=i.list.slice(0,3).join(" · ");
@@ -329,32 +337,32 @@ function ring(uid){
 }
 async function installAssets(){
   if(!FS)return;
-  const ok=(await kvGet("assets"))===2;
+  const ok=(await kvGet("assets"))===2;let allOk=true;
   for(const sl of Object.keys(SND))for(let n=0;n<SND[sl].length;n++){
     const path="snd/"+sl+"_"+n+".mp3";
-    try{if(!ok)await FS.writeFile({path,data:SND[sl][n].a.split(",")[1],directory:"DATA",recursive:true});const r=await FS.getUri({path,directory:"DATA"});BN[sl+n]=r.uri}catch(e){}
+    try{if(!ok)await FS.writeFile({path,data:SND[sl][n].a.split(",")[1],directory:"DATA",recursive:true});const r=await FS.getUri({path,directory:"DATA"});BN[sl+n]=r.uri}catch(e){allOk=false;console.warn("Bundled sound unavailable",sl,n,e)}
   }
-  if(!ok)await kvSet("assets",2);
+  if(!ok&&allOk)await kvSet("assets",2);
 }
 async function setupNative(){
   if(!LN&&!AB)return;
   try{
-    if(LN){await LN.requestPermissions();
-      if(LN.checkExactNotificationSetting){const st=await LN.checkExactNotificationSetting();if(st.exact_alarm!=="granted")await LN.changeExactNotificationSetting()}}
-    if(AB&&!(await kvGet("askedOverlay"))){await kvSet("askedOverlay",1);await AB.askOverlay()}
+    if(LN){try{await LN.requestPermissions()}catch(e){console.warn("Notification permission was not granted",e)}}
+    if(AB&&AB.exactAlarmStatus){const st=await AB.exactAlarmStatus();if(st&&st.granted===false)toast("Allow exact alarms in More for reliable wake-up alerts")}
+    if(AB&&AB.fullScreenIntentStatus){const fs=await AB.fullScreenIntentStatus();if(fs&&fs.granted===false)console.warn("Full-screen alarm display permission is disabled")}
     await schedule();
-    if(AB)setInterval(async()=>{try{
+    if(AB){let polling=false;setInterval(async()=>{if(polling)return;polling=true;try{
       const r=await AB.getRinging(),on=$("ringov").classList.contains("on");
       if(r.id>=0&&!on){ring(r.id);$("awk").classList.remove("on")}else if(r.id<0&&on)$("ringov").classList.remove("on");
-    }catch(e){}},1000);
-  }catch(err){console.error(err)}
+    }catch(e){}finally{polling=false}},1500);window.addEventListener("focus",()=>{schedule()})}
+  }catch(err){console.error("Native setup failed",err);toast("Some alarm permissions need attention")}
 }
 (async()=>{
   const sv=await kvGet("state2");
   if(sv){S.items=sv.items||S.items;S.nextId=sv.nextId||S.nextId;S.def=Object.assign({},S.def,sv.def||{});S.hist=sv.hist||{};S.tones=sv.tones||[];S.goal=sv.goal||3500;S.late=sv.late||null;S.shop=sv.shop||S.shop;S.items.forEach(i=>{if(i.nudge===undefined){i.nudge=i.label==="Deep work"?10:0;i.nt=i.nudge?"Posture check · 50 steps":"";i.check=false}})}
   PH=(await kvGet("photos"))||[];
   await installAssets();
-  for(const t of S.tones){if(FS&&t.file){try{const r=await FS.getUri({path:t.file,directory:"DATA"});t.nativeUri=r.uri;t.url=CAP.convertFileSrc(r.uri)}catch(e){}}}
+  for(const t of S.tones){if(FS&&t.file){try{const r=await FS.getUri({path:t.file,directory:"DATA"});t.nativeUri=r.uri;t.url=CAP.convertFileSrc(r.uri)}catch(e){}}else if(t.blobKey){try{const blob=await getBrowserTone(t.blobKey);if(blob)t.url=URL.createObjectURL(blob)}catch(e){}}}
   loaded=true;render();await setupNative();
 })();
 render();
