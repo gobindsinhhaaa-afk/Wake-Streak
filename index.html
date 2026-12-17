@@ -9,7 +9,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0b0d12;--card:#171a22;--ink:#f5f6fa;--mute:#98a0b3;--line:#262b38;--chip:#232837;--tint:#17305f}}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font-family:Inter,Roboto,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;display:flex;justify-content:center}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;justify-content:center}
 #app{position:relative;width:100%;max-width:430px;height:100%;overflow:hidden}
 .screen{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(116px + env(safe-area-inset-bottom,0px));display:none}
 .screen.on{display:block}
@@ -53,7 +53,7 @@ h3{font-size:15px;margin:20px 0 8px}
 .add{width:54px;height:54px;flex:none;border-radius:50%;background:var(--ac);color:#fff;font-size:30px;line-height:1;text-align:center;box-shadow:0 6px 20px rgba(47,123,245,.5)}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20}
 .scrim.on{display:block}
-.sheet{position:absolute;left:0;right:0;bottom:0;max-height: min(92%, calc(100% - env(safe-area-inset-top,0px) - 12px));overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));z-index:21;transform:translateY(105%);transition:transform .25s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:min(92%,calc(100% - env(safe-area-inset-top,0px) - 12px));overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));z-index:21;transform:translateY(105%);transition:transform .25s}
 .sheet.on{transform:none}
 .sheet label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px}
 .sheet input,.sheet select,.sheet textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
@@ -86,49 +86,8 @@ h3{font-size:15px;margin:20px 0 8px}
 .pimg{width:100%;border-radius:12px;display:block}
 .card .mini{padding:6px 10px;margin-left:2px}
 @media (min-width:600px){body{align-items:center;background:#cfdcf2}#app{height:min(860px,94vh);border-radius:44px;box-shadow:0 0 0 9px #2f7bf5,0 30px 60px rgba(0,0,0,.25)}}
-@media (max-width:360px){.screen{padding-left:14px;padding-right:14px}.next .time{font-size:54px}.mini{padding:7px 9px}.bar{left:10px;right:10px;gap:7px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-
-/* Wake Streak discovery-first redesign */
-:root{--ac:#477dff;--ac2:#a9c6ff;--tint:rgba(71,125,255,.14)}
-.screen{scroll-behavior:smooth}
-.screen.on{animation:pageIn .34s cubic-bezier(.2,.75,.25,1) both}
-@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes floatGlow{0%,100%{transform:translateY(0);filter:drop-shadow(0 8px 18px rgba(71,125,255,.12))}50%{transform:translateY(-5px);filter:drop-shadow(0 12px 24px rgba(71,125,255,.25))}}
-@keyframes shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
-@keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
-.bar{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.tabs{border:1px solid var(--line);background:color-mix(in srgb,var(--card) 86%,transparent)}
-.tabs button{transition:background .22s,color .22s,transform .22s}
-.tabs button.on{box-shadow:0 3px 12px rgba(71,125,255,.16);transform:translateY(-1px)}
-.add{transition:transform .2s,box-shadow .2s}.add:active{transform:scale(.92)}
-.card,.next,.feature-card,.feature-hero,.task-step{animation:popIn .28s ease both}
-.card{border:1px solid color-mix(in srgb,var(--line) 65%,transparent);transition:transform .2s,border-color .2s,box-shadow .2s}
-.card:active,.feature-card:active{transform:scale(.985)}
-.next{overflow:hidden;box-shadow:0 16px 36px rgba(8,24,58,.18)}
-.next:before{content:"";position:absolute;width:210px;height:210px;border-radius:50%;right:-90px;top:-100px;background:rgba(125,173,255,.15);filter:blur(2px);pointer-events:none;animation:floatGlow 6s ease-in-out infinite}
-.feature-intro{color:var(--mute);font-size:14px;line-height:1.55;margin:7px 0 18px;max-width:34em}
-.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:14px 0 22px}
-.feature-card{position:relative;min-height:124px;padding:15px;border-radius:21px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;text-align:left;width:100%;box-shadow:0 8px 24px rgba(0,0,0,.035)}
-.feature-card:before{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-48px;top:-45px;background:var(--tint)}
-.feature-icon{width:43px;height:43px;border-radius:15px;background:var(--tint);display:grid;place-items:center;font-size:22px;position:relative}
-.feature-card b{display:block;font-size:15px;margin-top:12px;position:relative}
-.feature-card small{display:block;color:var(--mute);font-size:11px;line-height:1.35;margin-top:4px;position:relative}
-.feature-hero{padding:17px;border-radius:26px;color:#fff;background:radial-gradient(circle at 90% 0%,rgba(145,185,255,.35),transparent 42%),linear-gradient(145deg,#101a33,#1d448f 70%,#477dff);margin:12px 0 18px;box-shadow:0 18px 38px rgba(24,62,135,.22)}
-.feature-hero .emoji{font-size:38px;display:block;margin-bottom:12px;animation:floatGlow 4s ease-in-out infinite}
-.feature-hero h2{font-size:23px;margin:0 0 8px}.feature-hero p{font-size:13px;line-height:1.55;color:rgba(255,255,255,.78)}
-.feature-section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:10px 0}
-.feature-section h3{margin:0 0 8px;font-size:15px}.feature-section p,.feature-section li{color:var(--mute);font-size:12px;line-height:1.42}
-.feature-section ol,.feature-section ul{padding-left:19px;margin-top:8px}
-.feature-action{width:100%;display:block;text-align:center;padding:14px 16px;border-radius:15px;background:var(--ac);color:white;font-weight:800;margin-top:12px}
-.backline{display:flex;align-items:center;gap:10px;margin-bottom:14px}.backline button{width:38px;height:38px;border-radius:13px;background:var(--chip);display:grid;place-items:center;font-size:20px}.backline span{font-size:13px;color:var(--mute);font-weight:700}
-.task-progress{height:8px;border-radius:20px;background:var(--chip);overflow:hidden;margin:12px 0 18px}.task-progress i{display:block;height:100%;background:linear-gradient(90deg,#477dff,#8eb5ff);border-radius:20px;transition:width .35s}
-.task-step{display:flex;align-items:center;gap:12px;width:100%;padding:15px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin:8px 0;text-align:left;font-size:14px}
-.task-step b{width:25px;height:25px;border-radius:50%;border:2px solid var(--mute);flex:none;display:grid;place-items:center;font-size:12px}.task-step.on{border-color:var(--ac);background:var(--tint)}.task-step.on b{background:var(--ac);color:white;border-color:var(--ac)}
-.page-empty{padding:24px 18px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:20px;line-height:1.5}
-@media(max-width:360px){.feature-grid{gap:8px}.feature-card{padding:12px;min-height:138px}.feature-card b{font-size:14px}}
-@media(prefers-reduced-motion:reduce){.screen.on,.card,.next,.feature-card,.feature-hero,.task-step,.feature-hero .emoji{animation:none!important}}
-
+@media (max-width:360px){.screen{padding-left:14px;padding-right:14px}.next .time{font-size:54px}.bar{left:10px;right:10px;gap:7px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -137,13 +96,10 @@ h3{font-size:15px;margin:20px 0 8px}
   <section class="screen on" id="today"></section>
   <section class="screen" id="routine"></section>
   <section class="screen" id="sounds"></section>
-  <section class="screen" id="explore"></section>
-  <section class="screen" id="feature"></section>
   <div class="bar">
     <div class="tabs">
       <button id="t_today" class="on" data-a="tab|today">Today</button>
       <button id="t_routine" data-a="tab|routine">Routine</button>
-      <button id="t_explore" data-a="tab|explore">Explore</button>
       <button id="t_sounds" data-a="tab|sounds">Sounds</button>
     </div>
     <button class="add" data-a="new|block" aria-label="Add block">+</button>
@@ -167,11 +123,6 @@ const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlat
 const PL=NATIVE?CAP.Plugins:{},LN=PL.LocalNotifications,PREF=PL.Preferences,FS=PL.Filesystem,AB=PL.AlarmBridge;
 const kvGet=async k=>{try{if(PREF){const r=await PREF.get({key:k});return r.value?JSON.parse(r.value):null}const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
 const kvSet=async(k,v)=>{try{const t=JSON.stringify(v);if(PREF)await PREF.set({key:k,value:t});else localStorage.setItem(k,t)}catch(e){}};
-const toneDB=()=>new Promise((resolve,reject)=>{if(!window.indexedDB){reject(new Error("IndexedDB unavailable"));return}const q=indexedDB.open("wake-streak-assets",1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains("audio"))q.result.createObjectStore("audio")};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
-async function saveBrowserTone(id,blob){const db=await toneDB();return new Promise((resolve,reject)=>{const tx=db.transaction("audio","readwrite");tx.objectStore("audio").put(blob,id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
-async function getBrowserTone(id){const db=await toneDB();return new Promise((resolve,reject)=>{const q=db.transaction("audio","readonly").objectStore("audio").get(id);q.onsuccess=()=>{db.close();resolve(q.result||null)};q.onerror=()=>{db.close();reject(q.error)}})}
-async function removeBrowserTone(id){try{const db=await toneDB();await new Promise((resolve,reject)=>{const tx=db.transaction("audio","readwrite");tx.objectStore("audio").delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch(e){}}
-
 
 const SEED=[
 ["alarm","Wake up",7,30,["Make the bed","15 min direct sunlight in the eyes"],15],
@@ -206,7 +157,7 @@ const nat=ref=>{const s=snd(ref);return(s&&s.native)||""};
 
 function score(d){const due=S.items.filter(i=>i.on&&i.days[dow(d)]);if(!due.length)return 0;const H=S.hist[key(d)]||{};return due.filter(i=>H[i.id]&&H[i.id].d).length/due.length}
 function streakDays(){let n=0;const d=new Date();if(score(d)<.8)d.setDate(d.getDate()-1);while(score(d)>=.8&&n<365){n++;d.setDate(d.getDate()-1)}return n}
-function nextItem(){const now=new Date();let best=null;const late=S.late&&S.late.d===key(now)?S.late:null;S.items.filter(i=>i.on).forEach(i=>{for(let n=0;n<8;n++){const d=new Date(now);d.setDate(now.getDate()+n);const day=dow(d),base=i.h*60+i.m,scheduledToday=i.days.some(Boolean)?!!i.days[dow(now)]:true,shift=!!(late&&n===0&&base>=late.from&&scheduledToday),mins=base+(shift?late.min:0);d.setHours(Math.floor(mins/60),mins%60,0,0);if(d>now&&(i.days.some(Boolean)?i.days[day]:true)){if(!best||d<best.d)best={i,d,shift};break}}});return best}
+function nextItem(){const now=new Date(),L=S.late&&S.late.d===key(now)?S.late:null;let best=null;S.items.filter(i=>i.on).forEach(i=>{for(let n=0;n<8;n++){const d=new Date(now);d.setDate(now.getDate()+n);const sh=n===0&&L&&i.h*60+i.m>=L.from?L.min:0;d.setHours(i.h,i.m+sh,0,0);if(d>now&&(i.days.some(Boolean)?i.days[dow(d)]:true)){if(!best||d<best.d)best={i,d};break}}});return best}
 function untilText(d){const m=Math.max(1,Math.round((d-new Date())/6e4)),h=Math.floor(m/60);return "in "+(h?h+"h "+m%60+"m":m+"m")}
 
 function tile(act,f,ref,n,img,sel,del){return `<button class="tile ${sel===ref?"on":""}" data-a="${act}|${f}|${ref}" data-f="${f}">${img?`<img src="${img}" alt="">`:`<i class="ph">♪</i>`}<span>${esc(n)}</span>${del?`<em data-a="deltone|${ref.slice(2)}">×</em>`:""}</button>`}
@@ -217,84 +168,25 @@ function tiles(slots,act,f,sel,withDef,del){
   return h+"</div>";
 }
 
-let featureKey="",featureParent="explore";
 function renderToday(){
   const now=new Date(),k=key(now),H=S.hist[k]||{};
   const due=S.items.filter(i=>i.on&&i.days[dow(now)]).sort((a,b)=>a.h*60+a.m-(b.h*60+b.m));
   const bars=[...Array(7)].map((_,n)=>{const d=new Date();d.setDate(d.getDate()-6+n);return `<div class="bar1"><i style="height:${Math.round(score(d)*100)}%"></i><span>${FULL[dow(d)][0]}</span></div>`}).join("");
   const nx=nextItem();
-  const card=nx?`<small>Next up</small><div class="name">${esc(nx.i.label)}</div><div class="time">${p2(nx.d.getHours())}:${p2(nx.d.getMinutes())}</div><div class="when">${untilText(nx.d)}${nx.shift?" · delayed":""}</div><div class="pair"><div><b>${nx.i.warn?nx.i.warn+" min":"None"}</b><span>Warning</span></div><div><b>${nx.i.list.length}</b><span>Tasks</span></div></div>`:`<div class="none">Nothing scheduled.<br>Tap + to add a block.</div>`;
-  $("today").innerHTML=`<div class="hd"><div class="top">🔥 Streak</div><div><button class="mini" data-a="late">⏱ Late</button> <button class="mini" data-a="more">⋯</button></div></div><h1>${streakDays()} days</h1><div class="score">Your wake-up consistency · Today: ${Math.round(score(now)*100)}% done</div><div class="chart">${bars}</div>${waterCard()}<div class="next">${card}</div><div class="hd" style="margin-top:20px"><h2 style="margin:0">Your day, step by step</h2><button class="mini" data-a="tab|explore">Explore features</button></div><p class="feature-intro">Tap any routine below to see what to do, check off steps, and use its timer.</p><h3>Today’s plan</h3>`+
+  const card=nx?`<small>Next up</small><div class="name">${esc(nx.i.label)}</div><div class="time">${p2(nx.d.getHours())}:${p2(nx.d.getMinutes())}</div><div class="when">${untilText(nx.d)}</div><div class="pair"><div><b>${nx.i.warn?nx.i.warn+" min":"None"}</b><span>Warning</span></div><div><b>${nx.i.list.length}</b><span>Tasks</span></div></div>`:`<div class="none">Nothing scheduled.<br>Tap + to add a block.</div>`;
+  $("today").innerHTML=`<div class="hd"><div class="top">🔥 Streak</div><div><button class="mini" data-a="late">⏱ Late</button> <button class="mini" data-a="more">⋯</button></div></div><h1>${streakDays()} days</h1><div class="score">Today: ${Math.round(score(now)*100)}% done</div><div class="chart">${bars}</div>${waterCard()}<div class="next">${card}</div><h3>Today</h3>`+
   due.map(i=>{const r=H[i.id]||{c:[],d:false};const c=r.c.filter(Boolean).length;return `<button class="card row" data-a="det|${i.id}"><div><div class="lab">${esc(i.label)}</div><div class="t2">${tshow(i)}</div></div><span class="pill ${r.d?"on":""}">${r.d?"Done":c+"/"+i.list.length}</span></button>`}).join("");
 }
 function renderRoutine(){
-  const active=S.items.filter(i=>i.on).length;
-  $("routine").innerHTML=`<div class="hd"><div><div class="top">YOUR DAILY PLAN</div><h1>Routine</h1></div><button class="mini" data-a="new|alarm">+ Alarm</button></div><p class="feature-intro">Your routine is a schedule of alarms and activity blocks. Open any item to see its checklist and complete it as you go.</p><div class="feature-section"><h3>${active} active items</h3><p>Turn items on or off, change their time, and choose which days they repeat.</p></div>`+S.items.map(i=>`<div class="card row ${i.on?"":"off"}"><button data-a="edit|${i.id}" style="flex:1"><div class="lab">${i.kind==="alarm"?"⏰":"◷"} ${esc(i.label)}</div><div class="t2">${p2(i.h)}:${p2(i.m)} · ${i.warn?i.warn+" min warning":"no warning"} · ${i.list.length} steps</div><div class="t2" style="color:var(--ac);margin-top:6px">Edit schedule and checklist →</div></button><button class="sw ${i.on?"on":""}" data-a="tog|${i.id}" role="switch" aria-checked="${i.on}" aria-label="Toggle ${esc(i.label)}"></button></div>`).join("")+(S.items.length?"":`<div class="page-empty">Your routine is empty.<br>Add an alarm or activity block to get started.</div>`);
+  $("routine").innerHTML=`<div class="hd"><h1>Routine</h1><button class="mini" data-a="new|alarm">+ Alarm</button></div>`+S.items.map(i=>`<div class="card row ${i.on?"":"off"}"><button data-a="edit|${i.id}" style="flex:1"><div class="lab">${esc(i.label)}${i.kind==="alarm"?" ⏰":""}</div><div class="t2">${p2(i.h)}:${p2(i.m)} · ${i.warn?i.warn+" min warning":"no warning"} · ${i.list.length} tasks</div></button><button class="sw ${i.on?"on":""}" data-a="tog|${i.id}" role="switch" aria-checked="${i.on}" aria-label="Toggle ${esc(i.label)}"></button></div>`).join("");
 }
 function renderSounds(){
-  $("sounds").innerHTML=`<div class="top">PERSONALISE YOUR EXPERIENCE</div><h1>Sounds</h1><p class="feature-intro">Choose the sounds Wake Streak plays for alarms, warnings, timers, and completed tasks. Tap any sound to preview it, then set a default where available.</p>`+Object.keys(SLOT).map(sl=>{
+  $("sounds").innerHTML=`<h1>Sounds</h1><p class="meta">Tap a sound to preview it. For Warning, Start, Done, Timer and Streak, the selected one is the default.</p>`+Object.keys(SLOT).map(sl=>{
     const def=DEFS.includes(sl);
-    return `<div class="feature-section"><div class="hd"><h3>${SLOT[sl]}</h3><span class="pill">${def?"Default sound":"Optional"}</span></div>`+tiles([sl],def?"setdef":"prev",sl,def?S.def[sl]:"",false,true)+`<button class="pickb" data-a="addtone|${sl}">＋ Add a custom sound</button></div>`}).join("");
+    return `<h3>${SLOT[sl]}</h3>`+tiles([sl],def?"setdef":"prev",sl,def?S.def[sl]:"",false,true)+`<button class="pickb" data-a="addtone|${sl}">+ Add from gallery</button>`}).join("");
 }
-function renderExplore(){
-  const cards=[
-    ["alarm","⏰","Smart alarms","Set wake-up times, repeat days, and warning alerts."],
-    ["checklist","☑️","Task checklists","Know exactly what to do and tick off each step."],
-    ["timer","⏱️","Focus timers","Run a timer for an activity and get a completion sound."],
-    ["nudges","🔔","Gentle nudges","Set reminders during longer activity blocks."],
-    ["streak","🔥","Streak & progress","See your consistency and completed routine history."],
-    ["water","💧","Water tracker","Track daily water with quick-add buttons."],
-    ["late","🕒","Running Late","Shift eligible items later when your morning changes."],
-    ["sounds","🎵","Sound library","Preview, select, and add your own alarm sounds."],
-    ["backup","🛡️","Backup & restore","Keep a copy of your routine and restore it later."],
-    ["photos","🖼️","Progress photos","Keep a private visual log inside the app."],
-    ["permissions","⚙️","Alarm permissions","Understand Android alarm and notification access."],
-    ["getting-started","✨","Getting started","A simple guide to setting up Wake Streak."]
-  ];
-  $("explore").innerHTML=`<div class="top">DISCOVER WAKE STREAK</div><h1>Explore</h1><p class="feature-intro">New here? This is your guide to every feature. Open a card to learn what it does, why it helps, and how to use it.</p><div class="feature-hero"><span class="emoji">☀️</span><h2>Make mornings feel simple.</h2><p>Build a routine, get clear reminders, follow your steps, and see your consistency improve over time.</p></div><div class="hd"><h2 style="margin:0">All features</h2><span class="pill">12 guides</span></div><div class="feature-grid">${cards.map(c=>`<button class="feature-card" data-a="feature|${c[0]}"><span class="feature-icon">${c[1]}</span><span><b>${c[2]}</b><small>${c[3]}</small></span></button>`).join("")}</div>`;
-}
-function renderTaskPage(id){
-  const i=item(id);if(!i){show("routine");return}const r=rec(id),done=r.c.filter(Boolean).length,total=i.list.length,percent=total?Math.round(done/total*100):(r.d?100:0);
-  featureKey="task|"+id;
-  $("feature").innerHTML=`<div class="backline"><button data-a="back">‹</button><span>YOUR DAILY PLAN</span></div><div class="top">${i.kind==="alarm"?"WAKE-UP ALARM":"ACTIVITY BLOCK"}</div><h1 style="font-size:30px">${esc(i.label)}</h1><p class="feature-intro">This page is your step-by-step guide for this activity. Check off each task as you complete it. Your progress is saved for today.</p><div class="feature-hero"><span class="emoji">${i.kind==="alarm"?"🌅":"✅"}</span><h2>${p2(i.h)}:${p2(i.m)}</h2><p>${i.warn?`A warning is scheduled ${i.warn} minutes before.`:"No advance warning is set."} ${i.days.some(Boolean)?"Repeats on your selected days.":"One-time schedule."}</p></div><div class="hd"><h2 style="margin:0">Your checklist</h2><span class="pill on">${done}/${total} done</span></div><div class="task-progress"><i style="width:${percent}%"></i></div>${i.list.map((t,n)=>`<button class="task-step ${r.c[n]?"on":""}" data-a="chk|${id}|${n}"><b>${r.c[n]?"✓":""}</b><span>${esc(t)}</span></button>`).join("")||`<div class="page-empty">No checklist steps yet.<br>Edit this routine to add tasks.</div>`}${i.dur?`<div class="feature-section"><h3>Activity timer</h3><p>Use this timer to stay with the activity. A sound plays when the timer finishes.</p><div class="vrow"><b id="tm">${i.dur} min</b><button class="mini" data-a="timer|${id}">Start timer</button></div></div>`:""}<button class="feature-action" data-a="done|${id}">${r.d?"Undo completion":"Mark activity complete"}</button><button class="pickb" data-a="edit|${id}">Edit this activity</button>`;
-  show("feature",true);
-}
-function featurePage(k){
-  featureKey=k;featureParent="explore";
-  const data={
-    "alarm":["⏰","Smart alarms","A Wake Streak alarm is more than a time on a clock. It can repeat on chosen days, play a selected alarm sound, vibrate, and optionally ask you to confirm you are awake.","1. Open Routine and tap + Alarm. 2. Choose the wake-up time and repeat days. 3. Select warning and alarm sounds. 4. Save, then allow Android alarm access when prompted.","Create an alarm","new|alarm"],
-    "checklist":["☑️","Task checklists","Each activity can contain a list of small steps. Open the activity from Today, then tick each step as you finish it. Your daily completion is saved.","1. Open Routine. 2. Edit an activity or add a block. 3. Put one task on each line in Checklist. 4. Save and open it from Today.","Create an activity","new|block"],
-    "timer":["⏱️","Focus timers","An activity timer helps you give a task a defined time window. When it finishes, Wake Streak plays your selected Timer sound.","1. Open Routine. 2. Edit an activity. 3. Set Timer (minutes). 4. Save, open the activity from Today, and tap Start timer.","View your routine","tab|routine"],
-    "nudges":["🔔","Gentle nudges","For longer activity blocks, you can set a repeating nudge interval and a short reminder message. Nudges are scheduled as part of the activity.","1. Edit a non-alarm activity. 2. Set a timer duration. 3. Choose Nudge every. 4. Add a short nudge message and save.","Set up a block","new|block"],
-    "streak":["🔥","Streak & progress","Your streak and weekly chart summarise how consistently you complete the tasks in your daily routine. Open Today to see your current progress.","1. Add a few routine blocks. 2. Open each block from Today. 3. Tick the steps you complete. 4. Check your progress chart on the Today page.","See today’s progress","tab|today"],
-    "water":["💧","Water tracker","The water tracker lets you record water as you go and compare it with your daily goal. It is a simple log, not a health measurement.","1. Open Today. 2. Find the Water card. 3. Use its quick-add controls to record an amount. 4. Adjust the goal in More if needed.","Open water tracker","water"],
-    "late":["🕒","Running Late","Running Late lets you shift eligible upcoming routine items for the current day when your plans change. It does not permanently rewrite your routine.","1. Open Today. 2. Tap Late. 3. Choose how much to delay. 4. Check the updated next-up time on Today.","Open Running Late","late"],
-    "sounds":["🎵","Sound library","Choose sounds for warnings, wake-up alarms, activity starts, timers, and completed tasks. You can preview built-in sounds and add your own audio.","1. Open Sounds. 2. Tap a sound to preview it. 3. Choose a default sound where available. 4. Use Add a custom sound to import audio.","Open sound library","tab|sounds"],
-    "backup":["🛡️","Backup & restore","A backup creates a copy of your routine settings and progress data so you can restore it later. Keep the backup somewhere safe.","1. Open More. 2. Choose Backup. 3. Copy or save the generated text. 4. To restore, paste the backup into Restore and confirm.","Open backup tools","more"],
-    "photos":["🖼️","Progress photos","Progress photos let you keep a personal visual log in the app. Add only images you are comfortable storing on this device.","1. Open More. 2. Choose Progress photos. 3. Add a photo from your device. 4. Review or remove saved photos there.","Open photo log","photos"],
-    "permissions":["⚙️","Alarm permissions","Android may require notification, exact alarm, and full-screen alarm permissions. Without the required access, an alarm may be delayed or may not appear as expected.","1. Open More. 2. Check the alarm access options. 3. Allow Alarms & reminders and full-screen alarm access if your Android version offers them. 4. Return to the app.","Open permission settings","more"],
-    "getting-started":["✨","Getting started","Wake Streak works best when you start with a simple routine. Add a wake-up alarm, create a few activity blocks, and use Today to follow the plan.","1. Set one wake-up alarm. 2. Add your first activity block. 3. Add a few clear checklist steps. 4. Choose sounds. 5. Use Today each day to track completion.","Create your first alarm","new|alarm"]
-  };
-  if(k==="water"){
-    const w=wml(),g=S.goal||3500,pc=Math.min(100,Math.round(w/g*100));
-    $("feature").innerHTML=`<div class="backline"><button data-a="back">‹</button><span>FEATURE GUIDE</span></div><div class="feature-hero"><span class="emoji">💧</span><h2>Water tracker</h2></div><div class="feature-section"><div class="hd"><h3>Today’s total</h3><span class="pill on">${pc}%</span></div><h1 style="font-size:32px">${w} <span style="font-size:15px;color:var(--mute)">/ ${g} ml</span></h1><div class="task-progress"><i style="width:${pc}%"></i></div><p>Use the quick buttons to add or correct your logged amount.</p><div class="acts"><button class="mini" data-a="water|-250">−250 ml</button><button class="mini" data-a="water|250">+250 ml</button><button class="mini" data-a="water|500">+500 ml</button></div></div><button class="feature-action" data-a="more">Change daily goal</button>`;
-    show("feature",true);return;
-  }
-  if(k==="late"){
-    const L=S.late&&S.late.d===key(new Date());
-    $("feature").innerHTML=`<div class="backline"><button data-a="back">‹</button><span>FEATURE GUIDE</span></div><div class="feature-hero"><span class="emoji">🕒</span><h2>Running Late</h2></div><div class="feature-section"><h3>${L?`Current delay: +${S.late.min} minutes`:"You’re on your original schedule"}</h3><div class="feature-grid"><button class="feature-card" data-a="setlate|10"><span class="feature-icon">＋10</span><b>10 minutes</b><small>Small delay</small></button><button class="feature-card" data-a="setlate|15"><span class="feature-icon">＋15</span><b>15 minutes</b><small>Short delay</small></button><button class="feature-card" data-a="setlate|30"><span class="feature-icon">＋30</span><b>30 minutes</b><small>More time</small></button><button class="feature-card" data-a="setlate|0"><span class="feature-icon">↺</span><b>Reset</b><small>Return to schedule</small></button></div></div>`;
-    show("feature",true);return;
-  }
-  const d=data[k]||data["getting-started"];
-  $("feature").innerHTML=`<div class="backline"><button data-a="back">‹</button><span>FEATURE GUIDE</span></div><div class="feature-hero"><span class="emoji">${d[0]}</span><h2>${d[1]}</h2><p>${d[2]}</p></div><div class="feature-section"><ol>${d[3].split(/\s(?=\d+\.)/).map(x=>`<li>${esc(x.replace(/^\d+\.\s*/,""))}</li>`).join("")}</ol></div><button class="feature-action" data-a="guideaction|${k}">${d[4]}</button>`;
-  show("feature",true);
-}
-function render(){renderToday();renderRoutine();renderSounds();renderExplore();persist()}
-function show(t,keepFeature=false){
-  const ids=["today","routine","sounds","explore","feature"];
-  ids.forEach(x=>{const el=$(x);if(el)el.classList.toggle("on",x===t)});
-  ["today","routine","explore","sounds"].forEach(x=>{const b=$("t_"+x);if(b)b.classList.toggle("on",x===t)});
-}
+function render(){renderToday();renderRoutine();renderSounds();persist()}
+function show(t){["today","routine","sounds"].forEach(x=>{$(x).classList.toggle("on",x===t);$("t_"+x).classList.toggle("on",x===t)})}
 
 function sheet(h){$("sheet").innerHTML=h;$("scrim").classList.add("on");$("sheet").classList.add("on");$("sheet").scrollTop=0}
 function closeSheet(){$("scrim").classList.remove("on");$("sheet").classList.remove("on");stopAud();clearInterval(tmr)}
@@ -329,8 +221,13 @@ function rec(id){const k=key(new Date());S.hist[k]=S.hist[k]||{};return S.hist[k
 function setDone(i,r,v){
   if(v&&!r.d){r.d=true;playRef(S.def.done);if(score(new Date())>=1)setTimeout(()=>playRef(S.def.streak),1800)}else if(!v)r.d=false;
 }
-function openDet(id){featureParent="today";renderTaskPage(id)}
-
+function openDet(id){
+  const i=item(id),r=rec(id);
+  sheet(`<h2>${esc(i.label)}</h2><p class="meta">${p2(i.h)}:${p2(i.m)}</p>`+
+  (i.list.map((t,n)=>`<button class="ck ${r.c[n]?"on":""}" data-a="chk|${id}|${n}"><b></b>${esc(t)}</button>`).join("")||`<p class="meta">No checklist.</p>`)+
+  (i.dur?`<div class="vrow"><span id="tm">${i.dur} min timer</span><button class="mini" data-a="timer|${id}">Start</button></div>`:"")+
+  `<div class="acts"><button class="cancel" data-a="close">Close</button><button class="save" data-a="done|${id}">${r.d?"Undo done":"Mark done"}</button></div>`);
+}
 function runTimer(id){
   clearInterval(tmr);let left=item(id).dur*60;
   const tick=()=>{const el=$("tm");if(!el){clearInterval(tmr);return}
@@ -351,26 +248,25 @@ async function saveTone(){
   const name=($("tN").value.trim()||f.name.replace(/\.[^.]+$/,"")).slice(0,20);
   const t={id:"t"+Date.now(),name,slot:$("tS").value,img:""};
   const pf=$("tP").files[0];if(pf)t.img=await thumb(pf);
+  t.url=URL.createObjectURL(f);
   if(FS){try{const data=await b64(f),ext=(f.name.match(/\.\w{2,5}$/)||[".mp3"])[0];t.file="tones/"+t.id+ext;
-    await FS.writeFile({path:t.file,data,directory:"DATA",recursive:true});const r=await FS.getUri({path:t.file,directory:"DATA"});t.nativeUri=r.uri;t.url=CAP.convertFileSrc(r.uri)}catch(e){toast("Couldn’t save this tone");return}}
-  else {try{t.blobKey=t.id;await saveBrowserTone(t.blobKey,f);t.url=URL.createObjectURL(f)}catch(e){toast("This browser cannot store the audio file");return}}
+    await FS.writeFile({path:t.file,data,directory:"DATA",recursive:true});const r=await FS.getUri({path:t.file,directory:"DATA"});t.nativeUri=r.uri}catch(e){toast("Couldn’t save this tone");return}}
   S.tones.push(t);closeSheet();render();toast("Added “"+name+"”");
 }
 
 function wml(){return(S.hist[key(new Date())]||{}).w||0}
 function waterCard(){const w=wml(),g=S.goal||3500,pc=Math.min(100,Math.round(w/g*100));return `<div class="card"><div class="row"><div><div class="lab">💧 Water</div><div class="t2">${w} / ${g} ml</div></div><div><button class="mini" data-a="water|-250">−250</button><button class="mini" data-a="water|250">+250</button><button class="mini" data-a="water|500">+500</button></div></div><div class="wbar"><i style="width:${pc}%"></i></div></div>`}
-function tshow(i){const L=S.late&&S.late.d===key(new Date()),st=i.h*60+i.m,scheduledToday=i.days.some(Boolean)?!!i.days[dow(new Date())]:true,sh=L&&st>=S.late.from&&scheduledToday?S.late.min:0,v=st+sh;return p2(Math.floor(v/60)%24)+":"+p2(v%60)+(sh?" (+"+sh+")":"")}
+function tshow(i){const L=S.late&&S.late.d===key(new Date()),st=i.h*60+i.m,sh=L&&st>=S.late.from&&i.days[dow(new Date())]?S.late.min:0,v=st+sh;return p2(Math.floor(v/60)%24)+":"+p2(v%60)+(sh?" (+"+sh+")":"")}
 function openLate(){const L=S.late&&S.late.d===key(new Date());sheet(`<h2>Running late</h2><p class="meta">Shifts all remaining blocks today. ${L?"Now +"+S.late.min+" min.":""}</p><div class="acts"><button class="save" data-a="setlate|10">+10 min</button><button class="save" data-a="setlate|15">+15 min</button><button class="save" data-a="setlate|30">+30 min</button></div><div class="acts"><button class="cancel" data-a="setlate|0">Reset</button><button class="cancel" data-a="close">Close</button></div>`)}
 function setLate(m){const now=new Date(),k=key(now),L=S.late&&S.late.d===k;if(!m){S.late=null}else S.late={d:k,from:L?S.late.from:now.getHours()*60+now.getMinutes(),min:(L?S.late.min:0)+m};closeSheet();render();toast(m?"Remaining blocks +"+S.late.min+" min":"Back on schedule")}
-function openMore(){sheet(`<h2>More</h2><button class="pickb" data-a="shop">🛒 Weekly shopping list</button><button class="pickb" data-a="photos">📷 Progress photos</button><button class="pickb" data-a="alarmaccess">⏰ Android exact-alarm access</button><button class="pickb" data-a="fullscreenaccess">📱 Full-screen alarm display access</button><label>Daily water goal (ml)</label><input type="number" id="gW" value="${S.goal||3500}" min="500" step="250"><label>Backup / restore (sounds you added are not included)</label><textarea id="bk" rows="3" placeholder="Backup text appears here. Paste a backup here to restore."></textarea><div class="acts"><button class="cancel" data-a="backup">Backup</button><button class="cancel" data-a="restore">Restore</button></div><div class="acts"><button class="cancel" data-a="close">Close</button><button class="save" data-a="savemore">Save</button></div>`)}
+function openMore(){sheet(`<h2>More</h2><button class="pickb" data-a="shop">🛒 Weekly shopping list</button><button class="pickb" data-a="photos">📷 Progress photos</button><button class="pickb" data-a="perms">⚙ Alarm permissions</button><label>Daily water goal (ml)</label><input type="number" id="gW" value="${S.goal||3500}" min="500" step="250"><label>Backup / restore (sounds you added are not included)</label><textarea id="bk" rows="3" placeholder="Backup text appears here. Paste a backup here to restore."></textarea><div class="acts"><button class="cancel" data-a="backup">Backup</button><button class="cancel" data-a="restore">Restore</button></div><div class="acts"><button class="cancel" data-a="close">Close</button><button class="save" data-a="savemore">Save</button></div>`)}
 function openShop(){sheet(`<h2>Weekly shopping</h2><p class="meta">Based on your routine for 7 days. Tap to check off.</p>`+S.shop.map((x,n)=>`<button class="ck ${x.c?"on":""}" data-a="shopt|${n}"><b></b>${esc(x.t)}</button>`).join("")+`<label>Add item</label><input id="sN" maxlength="40" placeholder="Item"><div class="acts"><button class="cancel" data-a="shopclr">Clear checked</button><button class="save" data-a="shopadd">Add</button></div><div class="acts"><button class="cancel" data-a="close">Close</button></div>`)}
 function openPhotos(){const f=PH[0],l=PH[PH.length-1];sheet(`<h2>Progress photos</h2>`+(PH.length>1?`<div class="tiles"><div><div class="t2">First · ${f.d}</div><img class="pimg" src="${f.img}" alt=""></div><div><div class="t2">Latest · ${l.d}</div><img class="pimg" src="${l.img}" alt=""></div></div>`:`<p class="meta">Add a photo to start. With two or more you’ll see first vs latest.</p>`)+`<div class="tiles" style="margin-top:12px">`+PH.map((x,n)=>`<div class="tile" style="display:block"><img class="pimg" src="${x.img}" alt=""><div class="t2">${x.d}</div><em data-a="phdel|${n}">×</em></div>`).join("")+`</div><label>Add photo</label><input type="file" id="pF" accept="image/*"><div class="acts"><button class="cancel" data-a="close">Close</button><button class="save" data-a="phadd">Add</button></div>`)}
 async function addPhoto(){const f=$("pF").files[0];if(!f){toast("Choose a photo");return}const img=await thumb(f,360);if(!img){toast("Couldn’t read this photo");return}PH.push({d:key(new Date()),img});await kvSet("photos",PH);openPhotos()}
+function openPerms(){sheet(`<h2>Alarm permissions</h2><p class="meta">If alarms are late or the popup doesn’t appear, allow these.</p><button class="pickb" data-a="pm|ovl">Display over other apps</button><button class="pickb" data-a="pm|fsi">Full-screen alarms (Android 14+)</button><button class="pickb" data-a="pm|exa">Alarms &amp; reminders</button><p class="meta" style="margin-top:12px">On Xiaomi / Redmi also open Settings → Apps → Wake Streak and turn on Autostart, Show on lock screen, and set Battery saver to No restrictions.</p><div class="acts"><button class="cancel" data-a="close">Close</button></div>`)}
+function perm(k){if(!AB){toast("Only works in the installed app");return}const f={ovl:"askOverlay",fsi:"requestFullScreenIntentAccess",exa:"requestExactAlarmAccess"}[k];if(AB[f])AB[f]().catch(()=>toast("Couldn’t open that setting"));else toast("Not available on this version")}
 function act(a,p,el){switch(a){
   case "tab":show(p[0]);break;
-  case "feature":featurePage(p[0]);break;
-  case "back":if(featureKey.startsWith("task|"))show(featureParent||"today");else show("explore");break;
-  case "guideaction":{const k=p[0];if(k==="alarm"||k==="getting-started")openEdit(0,"alarm");else if(k==="checklist"||k==="nudges")openEdit(0,"block");else if(k==="timer"||k==="streak")show("routine");else if(k==="water"||k==="late"){featurePage(k);}else if(k==="sounds")show("sounds");else if(k==="backup"||k==="permissions")openMore();else if(k==="photos")openPhotos();break;}
   case "tog":{const i=item(+p[0]);i.on=!i.on;render();break}
   case "new":openEdit(0,p[0]);break;
   case "edit":openEdit(+p[0]);break;
@@ -382,20 +278,20 @@ function act(a,p,el){switch(a){
   case "setdef":S.def[p[0]]=p[1];document.querySelectorAll('[data-f="'+p[0]+'"]').forEach(b=>b.classList.toggle("on",b===el));playRef(p[1]);persist();break;
   case "prev":playRef(p[1]);break;
   case "day":E.days[+p[0]]^=1;el.classList.toggle("on");break;
-  case "flag":E[p[0]]=!E[p[0]];el.classList.toggle("on");el.setAttribute("aria-checked",String(!!E[p[0]]));break;
+  case "flag":E[p[0]]=!E[p[0]];el.classList.toggle("on");break;
   case "save":saveItem();break;
   case "del":S.items=S.items.filter(x=>x.id!==E.id);closeSheet();render();toast("Deleted");break;
   case "close":closeSheet();break;
   case "addtone":openTone(p[0]);break;
   case "savetone":saveTone();break;
-  case "deltone":{const gone=S.tones.find(t=>t.id===p[0]);if(gone){if(gone.blobKey)removeBrowserTone(gone.blobKey);if(FS&&gone.file)FS.deleteFile({path:gone.file,directory:"DATA"}).catch(()=>{})}S.tones=S.tones.filter(t=>t.id!==p[0]);Object.keys(S.def).forEach(k=>{if(S.def[k]==="g:"+p[0])S.def[k]=""});render();break;}
+  case "deltone":{const gone=S.tones.find(t=>t.id===p[0]);if(FS&&gone&&gone.file)FS.deleteFile({path:gone.file,directory:"DATA"}).catch(()=>{})}S.tones=S.tones.filter(t=>t.id!==p[0]);Object.keys(S.def).forEach(k=>{if(S.def[k]==="g:"+p[0])S.def[k]=""});render();break;
+  case "perms":openPerms();break;
+  case "pm":perm(p[0]);break;
   case "late":openLate();break;
-  case "setlate":setLate(+p[0]);if(featureKey==="late")featurePage("late");break;
+  case "setlate":setLate(+p[0]);break;
   case "more":openMore();break;
-  case "alarmaccess":if(AB&&AB.requestExactAlarmAccess){AB.requestExactAlarmAccess().then(()=>toast("Return here after allowing Alarms & reminders")).catch(()=>toast("Could not open Android alarm settings"))}else toast("Native alarm settings are unavailable");break;
-  case "fullscreenaccess":if(AB&&AB.requestFullScreenIntentAccess){AB.requestFullScreenIntentAccess().then(()=>toast("Return here after allowing full-screen alarms")).catch(()=>toast("Could not open full-screen settings"))}else toast("Full-screen alarm settings are unavailable");break;
   case "savemore":S.goal=+$("gW").value||3500;closeSheet();render();break;
-  case "backup":{const j=JSON.stringify({items:S.items,nextId:S.nextId,def:S.def,hist:S.hist,goal:S.goal,shop:S.shop});$("bk").value=j;try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(j)}catch(e){}toast("Backup ready");break}
+  case "backup":{const j=JSON.stringify({items:S.items,nextId:S.nextId,def:S.def,hist:S.hist,goal:S.goal,shop:S.shop});$("bk").value=j;try{navigator.clipboard.writeText(j)}catch(e){}toast("Backup ready");break}
   case "restore":{try{const o=JSON.parse($("bk").value);if(!o.items)throw 0;S.items=o.items;S.nextId=o.nextId||S.nextId;S.def=Object.assign({},S.def,o.def||{});S.hist=o.hist||{};S.goal=o.goal||3500;S.shop=o.shop||S.shop;closeSheet();render();toast("Restored")}catch(e){toast("That backup isn’t valid")}break}
   case "water":{const k=key(new Date());S.hist[k]=S.hist[k]||{};S.hist[k].w=Math.max(0,(S.hist[k].w||0)+(+p[0]));render();break}
   case "shop":openShop();break;
@@ -414,23 +310,23 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
 function persist(){
   if(!loaded)return;clearTimeout(pt);
-  pt=setTimeout(()=>{kvSet("state2",{items:S.items,nextId:S.nextId,def:S.def,hist:S.hist,goal:S.goal,late:S.late,shop:S.shop,tones:S.tones.filter(t=>t.file||t.blobKey).map(t=>({id:t.id,name:t.name,slot:t.slot,file:t.file||"",blobKey:t.blobKey||"",img:t.img}))});schedule()},250);
+  pt=setTimeout(()=>{kvSet("state2",{items:S.items,nextId:S.nextId,def:S.def,hist:S.hist,goal:S.goal,late:S.late,shop:S.shop,tones:S.tones.filter(t=>t.file).map(t=>({id:t.id,name:t.name,slot:t.slot,file:t.file,img:t.img}))});schedule()},250);
 }
 function entries(){
   const out=[],now=new Date(),tk=key(now),nm=now.getHours()*60+now.getMinutes(),late=(S.late&&S.late.d===tk)?S.late:null,none=[0,0,0,0,0,0,0];
   S.items.filter(i=>i.on).forEach(i=>{
     const al=i.kind==="alarm",tone=nat(al?i.ss:(i.ss||S.def.start)),wt=nat(i.ws||S.def.warning),start=i.h*60+i.m;
     const mk=(id,kind,t,days,x)=>Object.assign({id,kind,h:Math.floor(t/60)%24,m:t%60,days,label:i.label,task:"",tone:"",vib:i.vib,repeat:false},x);
-    const task=i.list.slice(0,3).join(" · "),scheduledToday=i.days.some(Boolean)?!!i.days[dow(now)]:true,shift=!!(late&&start>=late.from&&scheduledToday),skip=shift?{skip:tk}:{};
+    const task=i.list.slice(0,3).join(" · "),shift=!!(late&&start>=late.from&&i.days[dow(now)]),skip=shift?{skip:tk}:{};
     const ringX={task,tone,repeat:i.repeat,check:i.check?1:0},warnX={tone:wt,speak:i.label+" in "+i.warn+" minutes"};
     out.push(mk(i.id*10+1,"ring",start,i.days,Object.assign({},ringX,skip)));
     if(i.warn>0){let t=start-i.warn,d=i.days;if(t<0){t+=1440;d=i.days.map((_,k)=>i.days[(k+1)%7])}out.push(mk(i.id*10+2,"warn",t,d,Object.assign({},warnX,skip)))}
-    if(i.nudge>0&&i.dur>0)for(let n=1;n*i.nudge<i.dur&&n<100;n++){const nx=start+n*i.nudge,nxData={task:i.nt||"Posture check",tone:nat(S.def.nudge)};out.push(mk(100000+i.id*100+n,"nudge",nx,i.days,Object.assign({},nxData,skip)));if(shift&&nx+late.min>nm)out.push(mk(200000+i.id*100+n,"nudge",nx+late.min,none,nxData))}
-    if(shift){const t=start+late.min;if(t>nm){out.push(mk(i.id*10+3,"ring",t,none,ringX));if(i.warn>0&&t-i.warn>nm)out.push(mk(i.id*10+4,"warn",t-i.warn,none,warnX))}}
+    if(i.nudge>0&&i.dur>0)for(let n=1;n*i.nudge<i.dur&&n<100;n++)out.push(mk(100000+i.id*100+n,"nudge",start+n*i.nudge,i.days,{task:i.nt||"Posture check",tone:nat(S.def.nudge)}));
+    if(shift){const t=start+late.min;if(t<1440&&t>nm){out.push(mk(i.id*10+3,"ring",t,none,ringX));if(i.warn>0&&t-i.warn>nm)out.push(mk(i.id*10+4,"warn",t-i.warn,none,warnX))}}
   });
   return out;
 }
-async function schedule(){if(!AB)return;try{await AB.schedule({json:JSON.stringify(entries())});return true}catch(e){console.error("Alarm scheduling failed",e);if(document.visibilityState==="visible")toast("Alarm not scheduled. Check Android alarm access.");return false}}
+async function schedule(){if(!AB)return;try{await AB.schedule({json:JSON.stringify(entries())})}catch(e){console.error(e);if(document.visibilityState==="visible")toast("Alarm not scheduled. Check Alarm permissions in More.")}}
 function ring(uid){
   const i=item(Math.floor(uid/10));if(!i)return;ringItem=i;
   $("rTime").textContent=p2(i.h)+":"+p2(i.m);$("rLabel").textContent=i.label;$("rMission").textContent=i.list.slice(0,3).join(" · ");
@@ -441,29 +337,29 @@ async function installAssets(){
   const ok=(await kvGet("assets"))===2;let allOk=true;
   for(const sl of Object.keys(SND))for(let n=0;n<SND[sl].length;n++){
     const path="snd/"+sl+"_"+n+".mp3";
-    try{if(!ok)await FS.writeFile({path,data:SND[sl][n].a.split(",")[1],directory:"DATA",recursive:true});const r=await FS.getUri({path,directory:"DATA"});BN[sl+n]=r.uri}catch(e){allOk=false;console.warn("Bundled sound unavailable",sl,n,e)}
+    try{if(!ok)await FS.writeFile({path,data:SND[sl][n].a.split(",")[1],directory:"DATA",recursive:true});const r=await FS.getUri({path,directory:"DATA"});BN[sl+n]=r.uri}catch(e){allOk=false}
   }
   if(!ok&&allOk)await kvSet("assets",2);
 }
 async function setupNative(){
   if(!LN&&!AB)return;
   try{
-    if(LN){try{await LN.requestPermissions()}catch(e){console.warn("Notification permission was not granted",e)}}
-    if(AB&&AB.exactAlarmStatus){const st=await AB.exactAlarmStatus();if(st&&st.granted===false)toast("Allow exact alarms in More for reliable wake-up alerts")}
-    if(AB&&AB.fullScreenIntentStatus){const fs=await AB.fullScreenIntentStatus();if(fs&&fs.granted===false)console.warn("Full-screen alarm display permission is disabled")}
+    if(LN){await LN.requestPermissions();
+      if(LN.checkExactNotificationSetting){const st=await LN.checkExactNotificationSetting();if(st.exact_alarm!=="granted")await LN.changeExactNotificationSetting()}}
+    if(AB&&!(await kvGet("askedOverlay"))){await kvSet("askedOverlay",1);await AB.askOverlay()}
     await schedule();
-    if(AB){let polling=false;setInterval(async()=>{if(polling)return;polling=true;try{
+    if(AB){let busy=false;setInterval(async()=>{if(busy)return;busy=true;try{
       const r=await AB.getRinging(),on=$("ringov").classList.contains("on");
       if(r.id>=0&&!on){ring(r.id);$("awk").classList.remove("on")}else if(r.id<0&&on)$("ringov").classList.remove("on");
-    }catch(e){}finally{polling=false}},1500);window.addEventListener("focus",()=>{schedule()})}
-  }catch(err){console.error("Native setup failed",err);toast("Some alarm permissions need attention")}
+    }catch(e){}finally{busy=false}},1000);window.addEventListener("focus",()=>{schedule()})}
+  }catch(err){console.error(err)}
 }
 (async()=>{
   const sv=await kvGet("state2");
   if(sv){S.items=sv.items||S.items;S.nextId=sv.nextId||S.nextId;S.def=Object.assign({},S.def,sv.def||{});S.hist=sv.hist||{};S.tones=sv.tones||[];S.goal=sv.goal||3500;S.late=sv.late||null;S.shop=sv.shop||S.shop;S.items.forEach(i=>{if(i.nudge===undefined){i.nudge=i.label==="Deep work"?10:0;i.nt=i.nudge?"Posture check · 50 steps":"";i.check=false}})}
   PH=(await kvGet("photos"))||[];
   await installAssets();
-  for(const t of S.tones){if(FS&&t.file){try{const r=await FS.getUri({path:t.file,directory:"DATA"});t.nativeUri=r.uri;t.url=CAP.convertFileSrc(r.uri)}catch(e){}}else if(t.blobKey){try{const blob=await getBrowserTone(t.blobKey);if(blob)t.url=URL.createObjectURL(blob)}catch(e){}}}
+  for(const t of S.tones){if(FS&&t.file){try{const r=await FS.getUri({path:t.file,directory:"DATA"});t.nativeUri=r.uri;t.url=CAP.convertFileSrc(r.uri)}catch(e){}}}
   loaded=true;render();await setupNative();
 })();
 render();

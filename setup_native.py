@@ -89,7 +89,6 @@ public class AlarmBridge extends Plugin {
   }
 
   static boolean scheduleAll(Context c) {
-    if (!canScheduleExact(c)) return false;
     try {
       AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
       JSONArray list = new JSONArray(c.getSharedPreferences(PREFS, 0).getString("json", "[]"));
@@ -102,7 +101,11 @@ public class AlarmBridge extends Plugin {
         if (t < 0) continue;
         PendingIntent show = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class),
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, show), pi);
+        try {
+          am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, show), pi);
+        } catch (SecurityException se) {
+          am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+        }
       }
       return true;
     } catch (Exception e) {
@@ -176,10 +179,6 @@ public class AlarmBridge extends Plugin {
   @PluginMethod
   public void schedule(PluginCall call) {
     Context c = getContext();
-    if (!canScheduleExact(c)) {
-      call.reject("Exact-alarm access is required. Allow Alarms & reminders in Android settings.");
-      return;
-    }
     SharedPreferences sp = c.getSharedPreferences(PREFS, 0);
     try {
       AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
@@ -490,6 +489,12 @@ public class AlarmService extends Service {
     startForeground(warnKind ? 2 : 1, b.build());
     if (a == null) { stopAll(); return START_NOT_STICKY; }
 
+    if (!warnKind) {
+      try {
+        if (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)) startActivity(open);
+      } catch (Exception e) {}
+    }
+
     boolean loop = !warnKind && repeat;
     try {
       if (tone.isEmpty()) throw new Exception("default");
@@ -540,13 +545,12 @@ if "AlarmService" not in m:
 if "TTS_SERVICE" not in m:
     m = m.replace("<application", '<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>\n    <application', 1)
 for p in ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "USE_FULL_SCREEN_INTENT",
-          "RECEIVE_BOOT_COMPLETED", "VIBRATE", "WAKE_LOCK",
-          "POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM"]:
+          "SYSTEM_ALERT_WINDOW", "RECEIVE_BOOT_COMPLETED", "VIBRATE", "WAKE_LOCK",
+          "POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM", "USE_EXACT_ALARM"]:
     if 'android.permission.%s"' % p not in m:
         m = m.replace("</manifest>", '    <uses-permission android:name="android.permission.%s"/>\n</manifest>' % p, 1)
-m = m.replace('    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>\n', "")
 # Remove duplicate declarations of permissions inserted by earlier versions of this generator.
-for perm in ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "USE_FULL_SCREEN_INTENT", "RECEIVE_BOOT_COMPLETED", "VIBRATE", "WAKE_LOCK", "POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM"]:
+for perm in ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "USE_FULL_SCREEN_INTENT", "SYSTEM_ALERT_WINDOW", "RECEIVE_BOOT_COMPLETED", "VIBRATE", "WAKE_LOCK", "POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM", "USE_EXACT_ALARM"]:
     pat = r'\s*<uses-permission\s+android:name="android\.permission\.' + re.escape(perm) + r'"\s*/>'
     matches = list(re.finditer(pat, m))
     if matches:
