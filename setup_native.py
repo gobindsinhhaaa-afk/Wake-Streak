@@ -1,4 +1,4 @@
-import os, re
+import os
 B = "android/app/src/main/java/com/wakestreak/app/"
 MF = "android/app/src/main/AndroidManifest.xml"
 if not os.path.isdir("android"):
@@ -67,7 +67,8 @@ public class AlarmBridge extends Plugin {
       t.set(Calendar.MILLISECOND, 0);
       int idx = (t.get(Calendar.DAY_OF_WEEK) + 5) % 7;
       boolean dayOk = !any || (d != null && d.optInt(idx) == 1);
-      if (t.getTimeInMillis() > now.getTimeInMillis() && dayOk) return t.getTimeInMillis();
+      String ds = t.get(Calendar.YEAR) + "-" + String.format("%02d", t.get(Calendar.MONTH) + 1) + "-" + String.format("%02d", t.get(Calendar.DAY_OF_MONTH));
+      if (t.getTimeInMillis() > now.getTimeInMillis() && dayOk && !ds.equals(a.optString("skip", ""))) return t.getTimeInMillis();
     }
     return -1;
   }
@@ -126,6 +127,20 @@ public class AlarmBridge extends Plugin {
   }
 
   @PluginMethod
+  public void snooze(PluginCall call) {
+    Context c = getContext();
+    c.startService(new Intent(c, AlarmService.class).setAction("SNOOZE"));
+    call.resolve();
+  }
+
+  @PluginMethod
+  public void confirm(PluginCall call) {
+    Context c = getContext();
+    c.startService(new Intent(c, AlarmService.class).setAction("CONFIRM"));
+    call.resolve();
+  }
+
+  @PluginMethod
   public void askOverlay(PluginCall call) {
     Context c = getContext();
     try {
@@ -157,9 +172,11 @@ public class AlarmReceiver extends BroadcastReceiver {
       return;
     }
     int id = i.getIntExtra("id", -1);
+    boolean again = i.getBooleanExtra("again", false);
     Intent s = new Intent(c, AlarmService.class).putExtra("id", id);
     if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(s);
     else c.startService(s);
+    if (again) return;
     try {
       SharedPreferences sp = c.getSharedPreferences(AlarmBridge.PREFS, 0);
       JSONArray list = new JSONArray(sp.getString("json", "[]"));
@@ -175,6 +192,7 @@ public class AlarmReceiver extends BroadcastReceiver {
 '''
 FILES["AlarmService.java"] = r'''package com.wakestreak.app;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -192,15 +210,21 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.os.Vibrator;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class AlarmService extends Service {
   static volatile int ringingId = -1;
+  static volatile int lastId = -1;
   static final String CH = "wake_ring";
   MediaPlayer mp;
   Vibrator vib;
+  TextToSpeech tts;
   Handler h = new Handler(Looper.getMainLooper());
+  String speakText = "";
+  boolean warnKind = false;
 
   @Override
   public IBinder onBind(Intent i) { return null; }
@@ -213,23 +237,75 @@ public class AlarmService extends Service {
     return null;
   }
 
-  void play(Uri u) throws Exception {
+  PendingIntent reRingIntent(int id) {
+    Intent in = new Intent(this, AlarmReceiver.class).putExtra("id", id).putExtra("again", true);
+    return PendingIntent.getBroadcast(this, 900000 + id, in, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+  }
+
+  void cancelReRing() {
+    try {
+      if (lastId >= 0) ((AlarmManager) getSystemService(ALARM_SERVICE)).cancel(reRingIntent(lastId));
+    } catch (Exception e) {}
+  }
+
+  void snoozeNow() {
+    scheduleReRing(60000L);
+    stopAll();
+  }
+
+  void scheduleReRing(long ms) {
+    int id = lastId;
+    if (id >= 0) {
+      try {
+        AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
+        PendingIntent show = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class),
+            PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        long t = System.currentTimeMillis() + ms;
+        am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, show), reRingIntent(id));
+      } catch (Exception e) {}
+    }
+  }
+
+  void play(Uri u, boolean loop) throws Exception {
     mp = new MediaPlayer();
     mp.setAudioAttributes(new AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ALARM)
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
     mp.setDataSource(this, u);
-    mp.setLooping(true);
+    mp.setLooping(loop);
     mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
     mp.prepare();
+    if (!loop) {
+      mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+        public void onCompletion(MediaPlayer m) { afterTone(); }
+      });
+    }
     mp.start();
   }
 
+  void afterTone() {
+    if (warnKind && speakText != null && !speakText.isEmpty()) {
+      tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+        public void onInit(int st) {
+          if (st == TextToSpeech.SUCCESS && tts != null) {
+            tts.setLanguage(Locale.getDefault());
+            tts.speak(speakText, TextToSpeech.QUEUE_FLUSH, null, "w");
+          }
+        }
+      });
+      h.postDelayed(new Runnable() { public void run() { stopAll(); } }, 6000);
+    } else {
+      stopAll();
+    }
+  }
+
   void releaseMedia() {
+    h.removeCallbacksAndMessages(null);
     try { if (mp != null) { mp.stop(); mp.release(); } } catch (Exception e) {}
     mp = null;
     try { if (vib != null) vib.cancel(); } catch (Exception e) {}
-    h.removeCallbacksAndMessages(null);
+    try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Exception e) {}
+    tts = null;
   }
 
   void stopAll() {
@@ -241,20 +317,34 @@ public class AlarmService extends Service {
 
   @Override
   public int onStartCommand(Intent in, int flags, int startId) {
-    if (in != null && "STOP".equals(in.getAction())) { stopAll(); return START_NOT_STICKY; }
+    String act = in == null ? null : in.getAction();
+    if ("STOP".equals(act)) {
+      JSONObject cur = find(lastId);
+      if (ringingId >= 0 && cur != null && cur.optInt("check", 0) == 1) scheduleReRing(120000L);
+      else cancelReRing();
+      stopAll();
+      return START_NOT_STICKY;
+    }
+    if ("CONFIRM".equals(act)) { cancelReRing(); stopAll(); return START_NOT_STICKY; }
+    if ("SNOOZE".equals(act)) { snoozeNow(); return START_NOT_STICKY; }
     releaseMedia();
     int id = in == null ? -1 : in.getIntExtra("id", -1);
-    ringingId = id;
     JSONObject a = find(id);
+    String kind = a == null ? "ring" : a.optString("kind", "ring");
+    warnKind = "warn".equals(kind) || "nudge".equals(kind);
+    boolean repeat = a != null && a.optBoolean("repeat", false);
     String label = a == null ? "Alarm" : a.optString("label", "Alarm");
-    String task = a == null ? "" : a.optString("mission", "");
+    String task = a == null ? "" : a.optString("task", "");
     String tone = a == null ? "" : a.optString("tone", "");
+    speakText = a == null ? "" : a.optString("speak", "");
+    if (!warnKind) { ringingId = id; lastId = id; }
 
     Intent open = new Intent(this, MainActivity.class)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("ring", id);
     int fl = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
     PendingIntent fs = PendingIntent.getActivity(this, 1, open, fl);
     PendingIntent stop = PendingIntent.getService(this, 2, new Intent(this, AlarmService.class).setAction("STOP"), fl);
+    PendingIntent snz = PendingIntent.getService(this, 3, new Intent(this, AlarmService.class).setAction("SNOOZE"), fl);
     NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
     Notification.Builder b;
     if (Build.VERSION.SDK_INT >= 26) {
@@ -267,37 +357,50 @@ public class AlarmService extends Service {
       b = new Notification.Builder(this);
     }
     b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-        .setContentTitle(label)
-        .setContentText(task.isEmpty() ? "Time to wake up" : task)
+        .setContentTitle("warn".equals(kind) ? "Coming up: " + label : label)
+        .setContentText(warnKind ? (speakText.isEmpty() ? task : speakText) : (task.isEmpty() ? "Time to wake up" : task))
         .setCategory(Notification.CATEGORY_ALARM)
-        .setOngoing(true)
-        .setContentIntent(fs)
-        .setFullScreenIntent(fs, true)
-        .addAction(0, "Dismiss", stop);
-    startForeground(1, b.build());
+        .setContentIntent(fs);
+    if (!warnKind) {
+      b.setOngoing(true).setFullScreenIntent(fs, true)
+          .addAction(0, "Snooze", snz)
+          .addAction(0, "Dismiss", stop);
+    }
+    startForeground(warnKind ? 2 : 1, b.build());
+    if (a == null) { stopAll(); return START_NOT_STICKY; }
 
-    try {
-      if (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)) startActivity(open);
-    } catch (Exception e) {}
+    if (!warnKind) {
+      try {
+        if (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)) startActivity(open);
+      } catch (Exception e) {}
+    }
 
+    boolean loop = !warnKind && repeat;
     try {
       if (tone.isEmpty()) throw new Exception("default");
-      play(Uri.parse(tone));
+      play(Uri.parse(tone), loop);
     } catch (Exception e) {
       try {
         if (mp != null) { mp.release(); mp = null; }
         Uri d = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
         if (d == null) d = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-        play(d);
-      } catch (Exception e2) {}
+        play(d, loop);
+      } catch (Exception e2) { afterTone(); }
     }
-    if (a == null || a.optBoolean("vib", true)) {
+
+    if (a.optBoolean("vib", true)) {
       try {
         vib = (Vibrator) getSystemService(VIBRATOR_SERVICE);
-        vib.vibrate(new long[] {0, 800, 600}, 0);
+        if (loop) vib.vibrate(new long[] {0, 800, 600}, 0);
+        else vib.vibrate(new long[] {0, 400, 200, 400}, -1);
       } catch (Exception e) {}
     }
-    h.postDelayed(new Runnable() { public void run() { stopAll(); } }, 5 * 60 * 1000);
+
+    if (loop) {
+      h.postDelayed(new Runnable() { public void run() { snoozeNow(); } }, 60000);
+    } else {
+      h.postDelayed(new Runnable() { public void run() { stopAll(); } }, warnKind ? 30000 : 120000);
+    }
     return START_NOT_STICKY;
   }
 
@@ -317,6 +420,8 @@ if "AlarmService" not in m:
              '    <receiver android:name=".AlarmReceiver" android:exported="false"><intent-filter>'
              '<action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>\n  </application>')
     m = m.replace("</application>", block, 1)
+if "TTS_SERVICE" not in m:
+    m = m.replace("<application", '<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>\n    <application', 1)
 for p in ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "USE_FULL_SCREEN_INTENT",
           "SYSTEM_ALERT_WINDOW", "RECEIVE_BOOT_COMPLETED", "VIBRATE", "WAKE_LOCK",
           "POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM", "USE_EXACT_ALARM"]:
