@@ -28,6 +28,7 @@ FILES["AlarmBridge.java"] = r'''package com.wakestreak.app;
 
 import android.app.AlarmManager;
 import android.app.PendingIntent;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -527,11 +528,19 @@ if "AlarmService" not in m:
     m = m.replace("</application>", block, 1)
 if "TTS_SERVICE" not in m:
     m = m.replace("<application", '<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>\n    <application', 1)
-for p in ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "USE_FULL_SCREEN_INTENT",
-          "RECEIVE_BOOT_COMPLETED", "VIBRATE", "WAKE_LOCK",
-          "POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM"]:
-    if 'android.permission.%s"' % p not in m:
-        m = m.replace("</manifest>", '    <uses-permission android:name="android.permission.%s"/>\n</manifest>' % p, 1)
-m = m.replace('    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>\n', "")
+# Normalize permissions: remove duplicates and restricted USE_EXACT_ALARM, then
+# ensure each required permission appears exactly once.
+import re
+required = ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "USE_FULL_SCREEN_INTENT",
+            "RECEIVE_BOOT_COMPLETED", "VIBRATE", "WAKE_LOCK",
+            "POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM"]
+for permission in re.findall(r'<uses-permission\s+android:name="([^"]+)"\s*/>', m):
+    if permission == "android.permission.USE_EXACT_ALARM":
+        m = re.sub(r'\s*<uses-permission\s+android:name="android\.permission\.USE_EXACT_ALARM"\s*/>', '', m)
+for permission in required:
+    tag = '    <uses-permission android:name="android.permission.%s"/>\n' % permission
+    pattern = r'\s*<uses-permission\s+android:name="android\.permission\.%s"\s*/>' % re.escape(permission)
+    m = re.sub(pattern, '', m)
+    m = m.replace("</manifest>", tag + "</manifest>", 1)
 open(MF, "w", encoding="utf-8").write(m)
 print("native alarm files installed")
