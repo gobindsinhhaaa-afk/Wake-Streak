@@ -1,4 +1,5 @@
 import os
+import re
 B = "android/app/src/main/java/com/wakestreak/app/"
 MF = "android/app/src/main/AndroidManifest.xml"
 if not os.path.isdir("android"):
@@ -242,21 +243,25 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.os.PowerManager;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class AlarmReceiver extends BroadcastReceiver {
   @Override
   public void onReceive(Context c, Intent i) {
-    if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) {
+    if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) {
       AlarmBridge.scheduleAll(c);
       return;
     }
+    PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+    PowerManager.WakeLock handoff = null;
+    try { handoff = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "WakeStreak:AlarmHandoff"); handoff.acquire(10000L); } catch (Exception e) {}
     int id = i.getIntExtra("id", -1);
     boolean again = i.getBooleanExtra("again", false);
     Intent s = new Intent(c, AlarmService.class).putExtra("id", id);
-    if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(s);
-    else c.startService(s);
+    try { if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(s); else c.startService(s); }
+    finally { try { if (handoff != null && handoff.isHeld()) handoff.release(); } catch (Exception e) {} }
     if (again) return;
     try {
       SharedPreferences sp = c.getSharedPreferences(AlarmBridge.PREFS, 0);
@@ -278,6 +283,7 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Intent;
 import android.media.AudioAttributes;
@@ -301,6 +307,7 @@ public class AlarmService extends Service {
   static volatile int lastId = -1;
   static final String CH = "wake_ring";
   MediaPlayer mp;
+  PowerManager.WakeLock alarmWakeLock;
   Vibrator vib;
   TextToSpeech tts;
   Handler h = new Handler(Looper.getMainLooper());
@@ -416,6 +423,8 @@ public class AlarmService extends Service {
 
   void stopAll() {
     releaseMedia();
+    try { if (alarmWakeLock != null && alarmWakeLock.isHeld()) alarmWakeLock.release(); } catch (Exception e) {}
+    alarmWakeLock = null;
     ringingId = -1;
     stopForeground(true);
     stopSelf();
@@ -434,6 +443,12 @@ public class AlarmService extends Service {
     if ("CONFIRM".equals(act)) { cancelReRing(); stopAll(); return START_NOT_STICKY; }
     if ("SNOOZE".equals(act)) { snoozeNow(); return START_NOT_STICKY; }
     releaseMedia();
+    try {
+      PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+      if (alarmWakeLock != null && alarmWakeLock.isHeld()) alarmWakeLock.release();
+      alarmWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "WakeStreak:AlarmPlayback");
+      alarmWakeLock.acquire(5 * 60 * 1000L);
+    } catch (Exception e) {}
     int id = in == null ? -1 : in.getIntExtra("id", -1);
     JSONObject a = find(id);
     String kind = a == null ? "ring" : a.optString("kind", "ring");
@@ -475,12 +490,6 @@ public class AlarmService extends Service {
     startForeground(warnKind ? 2 : 1, b.build());
     if (a == null) { stopAll(); return START_NOT_STICKY; }
 
-    if (!warnKind) {
-      try {
-        if (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)) startActivity(open);
-      } catch (Exception e) {}
-    }
-
     boolean loop = !warnKind && repeat;
     try {
       if (tone.isEmpty()) throw new Exception("default");
@@ -513,6 +522,8 @@ public class AlarmService extends Service {
   @Override
   public void onDestroy() {
     releaseMedia();
+    try { if (alarmWakeLock != null && alarmWakeLock.isHeld()) alarmWakeLock.release(); } catch (Exception e) {}
+    alarmWakeLock = null;
     super.onDestroy();
   }
 }
@@ -524,23 +535,25 @@ m = open(MF, encoding="utf-8").read()
 if "AlarmService" not in m:
     block = ('    <service android:name=".AlarmService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>\n'
              '    <receiver android:name=".AlarmReceiver" android:exported="false"><intent-filter>'
-             '<action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>\n  </application>')
+             '<action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>\n  </application>')
     m = m.replace("</application>", block, 1)
 if "TTS_SERVICE" not in m:
     m = m.replace("<application", '<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>\n    <application', 1)
-# Normalize permissions: remove duplicates and restricted USE_EXACT_ALARM, then
-# ensure each required permission appears exactly once.
-import re
-required = ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "USE_FULL_SCREEN_INTENT",
-            "RECEIVE_BOOT_COMPLETED", "VIBRATE", "WAKE_LOCK",
-            "POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM"]
-for permission in re.findall(r'<uses-permission\s+android:name="([^"]+)"\s*/>', m):
-    if permission == "android.permission.USE_EXACT_ALARM":
-        m = re.sub(r'\s*<uses-permission\s+android:name="android\.permission\.USE_EXACT_ALARM"\s*/>', '', m)
-for permission in required:
-    tag = '    <uses-permission android:name="android.permission.%s"/>\n' % permission
-    pattern = r'\s*<uses-permission\s+android:name="android\.permission\.%s"\s*/>' % re.escape(permission)
-    m = re.sub(pattern, '', m)
-    m = m.replace("</manifest>", tag + "</manifest>", 1)
+for p in ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "USE_FULL_SCREEN_INTENT",
+          "RECEIVE_BOOT_COMPLETED", "VIBRATE", "WAKE_LOCK",
+          "POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM"]:
+    if 'android.permission.%s"' % p not in m:
+        m = m.replace("</manifest>", '    <uses-permission android:name="android.permission.%s"/>\n</manifest>' % p, 1)
+m = m.replace('    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>\n', "")
+# Remove duplicate declarations of permissions inserted by earlier versions of this generator.
+for perm in ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "USE_FULL_SCREEN_INTENT", "RECEIVE_BOOT_COMPLETED", "VIBRATE", "WAKE_LOCK", "POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM"]:
+    pat = r'\s*<uses-permission\s+android:name="android\.permission\.' + re.escape(perm) + r'"\s*/>'
+    matches = list(re.finditer(pat, m))
+    if matches:
+        first = matches[0].group(0)
+        m = re.sub(pat, '', m)
+        m = m.replace("</manifest>", first.strip() + "\n</manifest>", 1)
+# Ensure receiver can reschedule after app update as well as reboot.
+m = m.replace('<action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>', '<action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>')
 open(MF, "w", encoding="utf-8").write(m)
 print("native alarm files installed")
