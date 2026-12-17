@@ -88,6 +88,47 @@ h3{font-size:15px;margin:20px 0 8px}
 @media (min-width:600px){body{align-items:center;background:#cfdcf2}#app{height:min(860px,94vh);border-radius:44px;box-shadow:0 0 0 9px #2f7bf5,0 30px 60px rgba(0,0,0,.25)}}
 @media (max-width:360px){.screen{padding-left:14px;padding-right:14px}.next .time{font-size:54px}.mini{padding:7px 9px}.bar{left:10px;right:10px;gap:7px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Wake Streak discovery-first redesign */
+:root{--ac:#477dff;--ac2:#a9c6ff;--tint:rgba(71,125,255,.14)}
+.screen{scroll-behavior:smooth}
+.screen.on{animation:pageIn .34s cubic-bezier(.2,.75,.25,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes floatGlow{0%,100%{transform:translateY(0);filter:drop-shadow(0 8px 18px rgba(71,125,255,.12))}50%{transform:translateY(-5px);filter:drop-shadow(0 12px 24px rgba(71,125,255,.25))}}
+@keyframes shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.bar{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.tabs{border:1px solid var(--line);background:color-mix(in srgb,var(--card) 86%,transparent)}
+.tabs button{transition:background .22s,color .22s,transform .22s}
+.tabs button.on{box-shadow:0 3px 12px rgba(71,125,255,.16);transform:translateY(-1px)}
+.add{transition:transform .2s,box-shadow .2s}.add:active{transform:scale(.92)}
+.card,.next,.feature-card,.feature-hero,.task-step{animation:popIn .28s ease both}
+.card{border:1px solid color-mix(in srgb,var(--line) 65%,transparent);transition:transform .2s,border-color .2s,box-shadow .2s}
+.card:active,.feature-card:active{transform:scale(.985)}
+.next{overflow:hidden;box-shadow:0 16px 36px rgba(8,24,58,.18)}
+.next:before{content:"";position:absolute;width:210px;height:210px;border-radius:50%;right:-90px;top:-100px;background:rgba(125,173,255,.15);filter:blur(2px);pointer-events:none;animation:floatGlow 6s ease-in-out infinite}
+.feature-intro{color:var(--mute);font-size:14px;line-height:1.55;margin:7px 0 18px;max-width:34em}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:14px 0 22px}
+.feature-card{position:relative;min-height:148px;padding:15px;border-radius:21px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;text-align:left;width:100%;box-shadow:0 8px 24px rgba(0,0,0,.035)}
+.feature-card:before{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-48px;top:-45px;background:var(--tint)}
+.feature-icon{width:43px;height:43px;border-radius:15px;background:var(--tint);display:grid;place-items:center;font-size:22px;position:relative}
+.feature-card b{display:block;font-size:15px;margin-top:12px;position:relative}
+.feature-card small{display:block;color:var(--mute);font-size:11px;line-height:1.35;margin-top:4px;position:relative}
+.feature-hero{padding:22px;border-radius:26px;color:#fff;background:radial-gradient(circle at 90% 0%,rgba(145,185,255,.35),transparent 42%),linear-gradient(145deg,#101a33,#1d448f 70%,#477dff);margin:12px 0 18px;box-shadow:0 18px 38px rgba(24,62,135,.22)}
+.feature-hero .emoji{font-size:38px;display:block;margin-bottom:12px;animation:floatGlow 4s ease-in-out infinite}
+.feature-hero h2{font-size:23px;margin:0 0 8px}.feature-hero p{font-size:13px;line-height:1.55;color:rgba(255,255,255,.78)}
+.feature-section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:10px 0}
+.feature-section h3{margin:0 0 8px;font-size:15px}.feature-section p,.feature-section li{color:var(--mute);font-size:13px;line-height:1.55}
+.feature-section ol,.feature-section ul{padding-left:19px;margin-top:8px}
+.feature-action{width:100%;display:block;text-align:center;padding:14px 16px;border-radius:15px;background:var(--ac);color:white;font-weight:800;margin-top:12px}
+.backline{display:flex;align-items:center;gap:10px;margin-bottom:14px}.backline button{width:38px;height:38px;border-radius:13px;background:var(--chip);display:grid;place-items:center;font-size:20px}.backline span{font-size:13px;color:var(--mute);font-weight:700}
+.task-progress{height:8px;border-radius:20px;background:var(--chip);overflow:hidden;margin:12px 0 18px}.task-progress i{display:block;height:100%;background:linear-gradient(90deg,#477dff,#8eb5ff);border-radius:20px;transition:width .35s}
+.task-step{display:flex;align-items:center;gap:12px;width:100%;padding:15px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin:8px 0;text-align:left;font-size:14px}
+.task-step b{width:25px;height:25px;border-radius:50%;border:2px solid var(--mute);flex:none;display:grid;place-items:center;font-size:12px}.task-step.on{border-color:var(--ac);background:var(--tint)}.task-step.on b{background:var(--ac);color:white;border-color:var(--ac)}
+.page-empty{padding:24px 18px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:20px;line-height:1.5}
+@media(max-width:360px){.feature-grid{gap:8px}.feature-card{padding:12px;min-height:138px}.feature-card b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.screen.on,.card,.next,.feature-card,.feature-hero,.task-step,.feature-hero .emoji{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -96,10 +137,13 @@ h3{font-size:15px;margin:20px 0 8px}
   <section class="screen on" id="today"></section>
   <section class="screen" id="routine"></section>
   <section class="screen" id="sounds"></section>
+  <section class="screen" id="explore"></section>
+  <section class="screen" id="feature"></section>
   <div class="bar">
     <div class="tabs">
       <button id="t_today" class="on" data-a="tab|today">Today</button>
       <button id="t_routine" data-a="tab|routine">Routine</button>
+      <button id="t_explore" data-a="tab|explore">Explore</button>
       <button id="t_sounds" data-a="tab|sounds">Sounds</button>
     </div>
     <button class="add" data-a="new|block" aria-label="Add block">+</button>
@@ -173,25 +217,84 @@ function tiles(slots,act,f,sel,withDef,del){
   return h+"</div>";
 }
 
+let featureKey="",featureParent="explore";
 function renderToday(){
   const now=new Date(),k=key(now),H=S.hist[k]||{};
   const due=S.items.filter(i=>i.on&&i.days[dow(now)]).sort((a,b)=>a.h*60+a.m-(b.h*60+b.m));
   const bars=[...Array(7)].map((_,n)=>{const d=new Date();d.setDate(d.getDate()-6+n);return `<div class="bar1"><i style="height:${Math.round(score(d)*100)}%"></i><span>${FULL[dow(d)][0]}</span></div>`}).join("");
   const nx=nextItem();
   const card=nx?`<small>Next up</small><div class="name">${esc(nx.i.label)}</div><div class="time">${p2(nx.d.getHours())}:${p2(nx.d.getMinutes())}</div><div class="when">${untilText(nx.d)}${nx.shift?" · delayed":""}</div><div class="pair"><div><b>${nx.i.warn?nx.i.warn+" min":"None"}</b><span>Warning</span></div><div><b>${nx.i.list.length}</b><span>Tasks</span></div></div>`:`<div class="none">Nothing scheduled.<br>Tap + to add a block.</div>`;
-  $("today").innerHTML=`<div class="hd"><div class="top">🔥 Streak</div><div><button class="mini" data-a="late">⏱ Late</button> <button class="mini" data-a="more">⋯</button></div></div><h1>${streakDays()} days</h1><div class="score">Today: ${Math.round(score(now)*100)}% done</div><div class="chart">${bars}</div>${waterCard()}<div class="next">${card}</div><h3>Today</h3>`+
+  $("today").innerHTML=`<div class="hd"><div class="top">🔥 Streak</div><div><button class="mini" data-a="late">⏱ Late</button> <button class="mini" data-a="more">⋯</button></div></div><h1>${streakDays()} days</h1><div class="score">Your wake-up consistency · Today: ${Math.round(score(now)*100)}% done</div><div class="chart">${bars}</div>${waterCard()}<div class="next">${card}</div><div class="hd" style="margin-top:20px"><h2 style="margin:0">Your day, step by step</h2><button class="mini" data-a="tab|explore">Explore features</button></div><p class="feature-intro">Tap any routine below to see what to do, check off steps, and use its timer.</p><h3>Today’s plan</h3>`+
   due.map(i=>{const r=H[i.id]||{c:[],d:false};const c=r.c.filter(Boolean).length;return `<button class="card row" data-a="det|${i.id}"><div><div class="lab">${esc(i.label)}</div><div class="t2">${tshow(i)}</div></div><span class="pill ${r.d?"on":""}">${r.d?"Done":c+"/"+i.list.length}</span></button>`}).join("");
 }
 function renderRoutine(){
-  $("routine").innerHTML=`<div class="hd"><h1>Routine</h1><button class="mini" data-a="new|alarm">+ Alarm</button></div>`+S.items.map(i=>`<div class="card row ${i.on?"":"off"}"><button data-a="edit|${i.id}" style="flex:1"><div class="lab">${esc(i.label)}${i.kind==="alarm"?" ⏰":""}</div><div class="t2">${p2(i.h)}:${p2(i.m)} · ${i.warn?i.warn+" min warning":"no warning"} · ${i.list.length} tasks</div></button><button class="sw ${i.on?"on":""}" data-a="tog|${i.id}" role="switch" aria-checked="${i.on}" aria-label="Toggle ${esc(i.label)}"></button></div>`).join("");
+  const active=S.items.filter(i=>i.on).length;
+  $("routine").innerHTML=`<div class="hd"><div><div class="top">YOUR DAILY PLAN</div><h1>Routine</h1></div><button class="mini" data-a="new|alarm">+ Alarm</button></div><p class="feature-intro">Your routine is a schedule of alarms and activity blocks. Open any item to see its checklist and complete it as you go.</p><div class="feature-section"><h3>${active} active items</h3><p>Turn items on or off, change their time, and choose which days they repeat.</p></div>`+S.items.map(i=>`<div class="card row ${i.on?"":"off"}"><button data-a="edit|${i.id}" style="flex:1"><div class="lab">${i.kind==="alarm"?"⏰":"◷"} ${esc(i.label)}</div><div class="t2">${p2(i.h)}:${p2(i.m)} · ${i.warn?i.warn+" min warning":"no warning"} · ${i.list.length} steps</div><div class="t2" style="color:var(--ac);margin-top:6px">Edit schedule and checklist →</div></button><button class="sw ${i.on?"on":""}" data-a="tog|${i.id}" role="switch" aria-checked="${i.on}" aria-label="Toggle ${esc(i.label)}"></button></div>`).join("")+(S.items.length?"":`<div class="page-empty">Your routine is empty.<br>Add an alarm or activity block to get started.</div>`);
 }
 function renderSounds(){
-  $("sounds").innerHTML=`<h1>Sounds</h1><p class="meta">Tap a sound to preview it. For Warning, Start, Done, Timer and Streak, the selected one is the default.</p>`+Object.keys(SLOT).map(sl=>{
+  $("sounds").innerHTML=`<div class="top">PERSONALISE YOUR EXPERIENCE</div><h1>Sounds</h1><p class="feature-intro">Choose the sounds Wake Streak plays for alarms, warnings, timers, and completed tasks. Tap any sound to preview it, then set a default where available.</p>`+Object.keys(SLOT).map(sl=>{
     const def=DEFS.includes(sl);
-    return `<h3>${SLOT[sl]}</h3>`+tiles([sl],def?"setdef":"prev",sl,def?S.def[sl]:"",false,true)+`<button class="pickb" data-a="addtone|${sl}">+ Add from gallery</button>`}).join("");
+    return `<div class="feature-section"><div class="hd"><h3>${SLOT[sl]}</h3><span class="pill">${def?"Default sound":"Optional"}</span></div>`+tiles([sl],def?"setdef":"prev",sl,def?S.def[sl]:"",false,true)+`<button class="pickb" data-a="addtone|${sl}">＋ Add a custom sound</button></div>`}).join("");
 }
-function render(){renderToday();renderRoutine();renderSounds();persist()}
-function show(t){["today","routine","sounds"].forEach(x=>{$(x).classList.toggle("on",x===t);$("t_"+x).classList.toggle("on",x===t)})}
+function renderExplore(){
+  const cards=[
+    ["alarm","⏰","Smart alarms","Set wake-up times, repeat days, and warning alerts."],
+    ["checklist","☑️","Task checklists","Know exactly what to do and tick off each step."],
+    ["timer","⏱️","Focus timers","Run a timer for an activity and get a completion sound."],
+    ["nudges","🔔","Gentle nudges","Set reminders during longer activity blocks."],
+    ["streak","🔥","Streak & progress","See your consistency and completed routine history."],
+    ["water","💧","Water tracker","Track daily water with quick-add buttons."],
+    ["late","🕒","Running Late","Shift eligible items later when your morning changes."],
+    ["sounds","🎵","Sound library","Preview, select, and add your own alarm sounds."],
+    ["backup","🛡️","Backup & restore","Keep a copy of your routine and restore it later."],
+    ["photos","🖼️","Progress photos","Keep a private visual log inside the app."],
+    ["permissions","⚙️","Alarm permissions","Understand Android alarm and notification access."],
+    ["getting-started","✨","Getting started","A simple guide to setting up Wake Streak."]
+  ];
+  $("explore").innerHTML=`<div class="top">DISCOVER WAKE STREAK</div><h1>Explore</h1><p class="feature-intro">New here? This is your guide to every feature. Open a card to learn what it does, why it helps, and how to use it.</p><div class="feature-hero"><span class="emoji">☀️</span><h2>Make mornings feel simple.</h2><p>Build a routine, get clear reminders, follow your steps, and see your consistency improve over time.</p></div><div class="hd"><h2 style="margin:0">All features</h2><span class="pill">12 guides</span></div><div class="feature-grid">${cards.map(c=>`<button class="feature-card" data-a="feature|${c[0]}"><span class="feature-icon">${c[1]}</span><span><b>${c[2]}</b><small>${c[3]}</small></span></button>`).join("")}</div>`;
+}
+function renderTaskPage(id){
+  const i=item(id);if(!i){show("routine");return}const r=rec(id),done=r.c.filter(Boolean).length,total=i.list.length,percent=total?Math.round(done/total*100):(r.d?100:0);
+  featureKey="task|"+id;
+  $("feature").innerHTML=`<div class="backline"><button data-a="back">‹</button><span>YOUR DAILY PLAN</span></div><div class="top">${i.kind==="alarm"?"WAKE-UP ALARM":"ACTIVITY BLOCK"}</div><h1 style="font-size:30px">${esc(i.label)}</h1><p class="feature-intro">This page is your step-by-step guide for this activity. Check off each task as you complete it. Your progress is saved for today.</p><div class="feature-hero"><span class="emoji">${i.kind==="alarm"?"🌅":"✅"}</span><h2>${p2(i.h)}:${p2(i.m)}</h2><p>${i.warn?`A warning is scheduled ${i.warn} minutes before.`:"No advance warning is set."} ${i.days.some(Boolean)?"Repeats on your selected days.":"One-time schedule."}</p></div><div class="hd"><h2 style="margin:0">Your checklist</h2><span class="pill on">${done}/${total} done</span></div><div class="task-progress"><i style="width:${percent}%"></i></div>${i.list.map((t,n)=>`<button class="task-step ${r.c[n]?"on":""}" data-a="chk|${id}|${n}"><b>${r.c[n]?"✓":""}</b><span>${esc(t)}</span></button>`).join("")||`<div class="page-empty">No checklist steps yet.<br>Edit this routine to add tasks.</div>`}${i.dur?`<div class="feature-section"><h3>Activity timer</h3><p>Use this timer to stay with the activity. A sound plays when the timer finishes.</p><div class="vrow"><b id="tm">${i.dur} min</b><button class="mini" data-a="timer|${id}">Start timer</button></div></div>`:""}<button class="feature-action" data-a="done|${id}">${r.d?"Undo completion":"Mark activity complete"}</button><button class="pickb" data-a="edit|${id}">Edit this activity</button>`;
+  show("feature",true);
+}
+function featurePage(k){
+  featureKey=k;featureParent="explore";
+  const data={
+    "alarm":["⏰","Smart alarms","A Wake Streak alarm is more than a time on a clock. It can repeat on chosen days, play a selected alarm sound, vibrate, and optionally ask you to confirm you are awake.","1. Open Routine and tap + Alarm. 2. Choose the wake-up time and repeat days. 3. Select warning and alarm sounds. 4. Save, then allow Android alarm access when prompted.","Create an alarm","new|alarm"],
+    "checklist":["☑️","Task checklists","Each activity can contain a list of small steps. Open the activity from Today, then tick each step as you finish it. Your daily completion is saved.","1. Open Routine. 2. Edit an activity or add a block. 3. Put one task on each line in Checklist. 4. Save and open it from Today.","Create an activity","new|block"],
+    "timer":["⏱️","Focus timers","An activity timer helps you give a task a defined time window. When it finishes, Wake Streak plays your selected Timer sound.","1. Open Routine. 2. Edit an activity. 3. Set Timer (minutes). 4. Save, open the activity from Today, and tap Start timer.","View your routine","tab|routine"],
+    "nudges":["🔔","Gentle nudges","For longer activity blocks, you can set a repeating nudge interval and a short reminder message. Nudges are scheduled as part of the activity.","1. Edit a non-alarm activity. 2. Set a timer duration. 3. Choose Nudge every. 4. Add a short nudge message and save.","Set up a block","new|block"],
+    "streak":["🔥","Streak & progress","Your streak and weekly chart summarise how consistently you complete the tasks in your daily routine. Open Today to see your current progress.","1. Add a few routine blocks. 2. Open each block from Today. 3. Tick the steps you complete. 4. Check your progress chart on the Today page.","See today’s progress","tab|today"],
+    "water":["💧","Water tracker","The water tracker lets you record water as you go and compare it with your daily goal. It is a simple log, not a health measurement.","1. Open Today. 2. Find the Water card. 3. Use its quick-add controls to record an amount. 4. Adjust the goal in More if needed.","Open water tracker","water"],
+    "late":["🕒","Running Late","Running Late lets you shift eligible upcoming routine items for the current day when your plans change. It does not permanently rewrite your routine.","1. Open Today. 2. Tap Late. 3. Choose how much to delay. 4. Check the updated next-up time on Today.","Open Running Late","late"],
+    "sounds":["🎵","Sound library","Choose sounds for warnings, wake-up alarms, activity starts, timers, and completed tasks. You can preview built-in sounds and add your own audio.","1. Open Sounds. 2. Tap a sound to preview it. 3. Choose a default sound where available. 4. Use Add a custom sound to import audio.","Open sound library","tab|sounds"],
+    "backup":["🛡️","Backup & restore","A backup creates a copy of your routine settings and progress data so you can restore it later. Keep the backup somewhere safe.","1. Open More. 2. Choose Backup. 3. Copy or save the generated text. 4. To restore, paste the backup into Restore and confirm.","Open backup tools","more"],
+    "photos":["🖼️","Progress photos","Progress photos let you keep a personal visual log in the app. Add only images you are comfortable storing on this device.","1. Open More. 2. Choose Progress photos. 3. Add a photo from your device. 4. Review or remove saved photos there.","Open photo log","photos"],
+    "permissions":["⚙️","Alarm permissions","Android may require notification, exact alarm, and full-screen alarm permissions. Without the required access, an alarm may be delayed or may not appear as expected.","1. Open More. 2. Check the alarm access options. 3. Allow Alarms & reminders and full-screen alarm access if your Android version offers them. 4. Return to the app.","Open permission settings","more"],
+    "getting-started":["✨","Getting started","Wake Streak works best when you start with a simple routine. Add a wake-up alarm, create a few activity blocks, and use Today to follow the plan.","1. Set one wake-up alarm. 2. Add your first activity block. 3. Add a few clear checklist steps. 4. Choose sounds. 5. Use Today each day to track completion.","Create your first alarm","new|alarm"]
+  };
+  if(k==="water"){
+    const w=wml(),g=S.goal||3500,pc=Math.min(100,Math.round(w/g*100));
+    $("feature").innerHTML=`<div class="backline"><button data-a="back">‹</button><span>FEATURE GUIDE</span></div><div class="feature-hero"><span class="emoji">💧</span><h2>Water tracker</h2><p>Record water during the day and see how your total compares with the goal you set in More.</p></div><div class="feature-section"><div class="hd"><h3>Today’s total</h3><span class="pill on">${pc}%</span></div><h1 style="font-size:32px">${w} <span style="font-size:15px;color:var(--mute)">/ ${g} ml</span></h1><div class="task-progress"><i style="width:${pc}%"></i></div><p>Use the quick buttons to add or correct your logged amount.</p><div class="acts"><button class="mini" data-a="water|-250">−250 ml</button><button class="mini" data-a="water|250">+250 ml</button><button class="mini" data-a="water|500">+500 ml</button></div></div><div class="feature-section"><h3>How it works</h3><p>Each tap updates today’s total. You can change the daily goal from More at any time.</p></div><button class="feature-action" data-a="more">Change daily goal</button>`;
+    show("feature",true);return;
+  }
+  if(k==="late"){
+    const L=S.late&&S.late.d===key(new Date());
+    $("feature").innerHTML=`<div class="backline"><button data-a="back">‹</button><span>FEATURE GUIDE</span></div><div class="feature-hero"><span class="emoji">🕒</span><h2>Running Late</h2><p>Plans changed? Temporarily move remaining eligible items later today without editing your saved routine.</p></div><div class="feature-section"><h3>${L?`Current delay: +${S.late.min} minutes`:"You’re on your original schedule"}</h3><p>Choose a delay below. It applies to upcoming eligible items for today only.</p><div class="feature-grid"><button class="feature-card" data-a="setlate|10"><span class="feature-icon">＋10</span><b>10 minutes</b><small>Small delay</small></button><button class="feature-card" data-a="setlate|15"><span class="feature-icon">＋15</span><b>15 minutes</b><small>Short delay</small></button><button class="feature-card" data-a="setlate|30"><span class="feature-icon">＋30</span><b>30 minutes</b><small>More time</small></button><button class="feature-card" data-a="setlate|0"><span class="feature-icon">↺</span><b>Reset</b><small>Return to schedule</small></button></div></div><div class="feature-section"><h3>Good to know</h3><p>Running Late is temporary. Your saved routine times stay unchanged.</p></div>`;
+    show("feature",true);return;
+  }
+  const d=data[k]||data["getting-started"];
+  $("feature").innerHTML=`<div class="backline"><button data-a="back">‹</button><span>FEATURE GUIDE</span></div><div class="feature-hero"><span class="emoji">${d[0]}</span><h2>${d[1]}</h2><p>${d[2]}</p></div><div class="feature-section"><h3>How it works</h3><ol>${d[3].split(/\s(?=\d+\.)/).map(x=>`<li>${esc(x.replace(/^\d+\.\s*/,""))}</li>`).join("")}</ol></div><div class="feature-section"><h3>Good to know</h3><p>All settings are optional. You can change or disable routine items at any time from the Routine page.</p></div><button class="feature-action" data-a="guideaction|${k}">${d[4]}</button><button class="pickb" data-a="back">Back to all features</button>`;
+  show("feature",true);
+}
+function render(){renderToday();renderRoutine();renderSounds();renderExplore();persist()}
+function show(t,keepFeature=false){
+  const ids=["today","routine","sounds","explore","feature"];
+  ids.forEach(x=>{const el=$(x);if(el)el.classList.toggle("on",x===t)});
+  ["today","routine","explore","sounds"].forEach(x=>{const b=$("t_"+x);if(b)b.classList.toggle("on",x===t)});
+}
 
 function sheet(h){$("sheet").innerHTML=h;$("scrim").classList.add("on");$("sheet").classList.add("on");$("sheet").scrollTop=0}
 function closeSheet(){$("scrim").classList.remove("on");$("sheet").classList.remove("on");stopAud();clearInterval(tmr)}
@@ -226,13 +329,8 @@ function rec(id){const k=key(new Date());S.hist[k]=S.hist[k]||{};return S.hist[k
 function setDone(i,r,v){
   if(v&&!r.d){r.d=true;playRef(S.def.done);if(score(new Date())>=1)setTimeout(()=>playRef(S.def.streak),1800)}else if(!v)r.d=false;
 }
-function openDet(id){
-  const i=item(id),r=rec(id);
-  sheet(`<h2>${esc(i.label)}</h2><p class="meta">${p2(i.h)}:${p2(i.m)}</p>`+
-  (i.list.map((t,n)=>`<button class="ck ${r.c[n]?"on":""}" data-a="chk|${id}|${n}"><b></b>${esc(t)}</button>`).join("")||`<p class="meta">No checklist.</p>`)+
-  (i.dur?`<div class="vrow"><span id="tm">${i.dur} min timer</span><button class="mini" data-a="timer|${id}">Start</button></div>`:"")+
-  `<div class="acts"><button class="cancel" data-a="close">Close</button><button class="save" data-a="done|${id}">${r.d?"Undo done":"Mark done"}</button></div>`);
-}
+function openDet(id){featureParent="today";renderTaskPage(id)}
+
 function runTimer(id){
   clearInterval(tmr);let left=item(id).dur*60;
   const tick=()=>{const el=$("tm");if(!el){clearInterval(tmr);return}
@@ -270,6 +368,9 @@ function openPhotos(){const f=PH[0],l=PH[PH.length-1];sheet(`<h2>Progress photos
 async function addPhoto(){const f=$("pF").files[0];if(!f){toast("Choose a photo");return}const img=await thumb(f,360);if(!img){toast("Couldn’t read this photo");return}PH.push({d:key(new Date()),img});await kvSet("photos",PH);openPhotos()}
 function act(a,p,el){switch(a){
   case "tab":show(p[0]);break;
+  case "feature":featurePage(p[0]);break;
+  case "back":if(featureKey.startsWith("task|"))show(featureParent||"today");else show("explore");break;
+  case "guideaction":{const k=p[0];if(k==="alarm"||k==="getting-started")openEdit(0,"alarm");else if(k==="checklist"||k==="nudges")openEdit(0,"block");else if(k==="timer"||k==="streak")show("routine");else if(k==="water"||k==="late"){featurePage(k);}else if(k==="sounds")show("sounds");else if(k==="backup"||k==="permissions")openMore();else if(k==="photos")openPhotos();break;}
   case "tog":{const i=item(+p[0]);i.on=!i.on;render();break}
   case "new":openEdit(0,p[0]);break;
   case "edit":openEdit(+p[0]);break;
@@ -289,7 +390,7 @@ function act(a,p,el){switch(a){
   case "savetone":saveTone();break;
   case "deltone":{const gone=S.tones.find(t=>t.id===p[0]);if(gone){if(gone.blobKey)removeBrowserTone(gone.blobKey);if(FS&&gone.file)FS.deleteFile({path:gone.file,directory:"DATA"}).catch(()=>{})}S.tones=S.tones.filter(t=>t.id!==p[0]);Object.keys(S.def).forEach(k=>{if(S.def[k]==="g:"+p[0])S.def[k]=""});render();break;}
   case "late":openLate();break;
-  case "setlate":setLate(+p[0]);break;
+  case "setlate":setLate(+p[0]);if(featureKey==="late")featurePage("late");break;
   case "more":openMore();break;
   case "alarmaccess":if(AB&&AB.requestExactAlarmAccess){AB.requestExactAlarmAccess().then(()=>toast("Return here after allowing Alarms & reminders")).catch(()=>toast("Could not open Android alarm settings"))}else toast("Native alarm settings are unavailable");break;
   case "fullscreenaccess":if(AB&&AB.requestFullScreenIntentAccess){AB.requestFullScreenIntentAccess().then(()=>toast("Return here after allowing full-screen alarms")).catch(()=>toast("Could not open full-screen settings"))}else toast("Full-screen alarm settings are unavailable");break;
